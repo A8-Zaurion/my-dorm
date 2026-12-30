@@ -27,9 +27,43 @@ header{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-
 #meter{appearance:none;width:min(290px,80vw);height:5px;overflow:hidden;border:0;border-radius:15px;background:#fff2;margin:10px auto;accent-color:#b4f6ce}
 #meter::-webkit-progress-bar{background:#ffffff18}#meter::-webkit-progress-value{background:#b4f6ce}
 #retry[hidden]{display:none}#retry{background:#b4f6ce;color:#152d26}
+#skills{position:fixed;left:50%;transform:translateX(-50%);bottom:82px;display:flex;gap:4px;padding:5px;border-radius:18px;background:#101c27d9;border:1px solid #ffffff38;box-shadow:0 5px 18px #07101835;backdrop-filter:blur(10px)}
+#skills button{gap:7px;display:flex;align-items:center;justify-content:center;padding:0 11px;white-space:nowrap;height:42px;font-weight:600;font-size:13px}
+#skills svg{color:#b5f7ce;width:23px;height:23px}
+#skills kbd{font:500 12px/19px Arial;color:#deebe9;padding:0 5px}
+#skills button:hover{background:#ffffff18;color:white}
+#skills button.selected{color:#102d2b;background:#b5f7ce}
+#skills .selected svg,#skills .selected kbd{color:#163a31;border-color:#102d2b45}
+#skills button:focus-visible{outline:2px solid white}
+#aim{pointer-events:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:23px;height:23px;filter:drop-shadow(0 1px 2px #000)}
+#aim svg{stroke:white;width:100%;height:100%}
+@media(max-height:670px){footer{display:none}#skills{bottom:14px}}
+@media(pointer:coarse),(max-width:740px){
+ #skills{bottom:calc(17px + env(safe-area-inset-bottom));padding:4px;gap:2px}
+ #skills kbd{display:none}
+ #skills button{width:clamp(49px,7.6vw,68px);height:54px;flex-direction:column;gap:2px;padding:0;font-size:12px}
+ #skills button:not(.selected):hover{background:transparent}
+ #skills svg{width:22px;height:22px}
+}
+@media(max-width:545px),(orientation:portrait) and (pointer:coarse){
+ #skills{bottom:calc(147px + env(safe-area-inset-bottom))}
+ #skills button{width:clamp(53px,15vw,65px)}
+}
+@media(max-height:490px) and (min-width:546px){
+ #skills{bottom:calc(9px + env(safe-area-inset-bottom))}
+ #skills button{height:46px;gap:0;font-size:11px}
+}
+#loader{z-index:4}
 </style><div id="toast" hidden></div><canvas id="view"></canvas><header>
 <div class="label"><div class="logo"><svg viewBox="0 0 24 24"><path d="M3 20V8m18 15V9H3v8h18M6 9V8h5v3m-5 8v-3h5v3m4-8v11m3-11v11"/></svg></div><strong>我的寝室</strong><small id="zone">过道</small></div>
 <div class="tools"><button id="eye" aria-label="切换第一人称" title="切换第一人称  V"><svg viewBox="0 0 24 24"><path d="M2 12 Q12 -3 22 12 Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button><button id="day" title="切换日夜  T" aria-label="切换日夜"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19m0-14-1.5 1.5m-11 11L5 19"/></svg></button><button id="face" title="看正脸  F" aria-label="看正脸"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 6 0 0 1 16 0M3 7V3h4m10 0h4v4"/></svg></button><button id="reset" title="回到起点  R" aria-label="回到起点"><svg viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/></svg></button><button id="full" title="全屏" aria-label="全屏"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button></div></header>
+<div id="aim" hidden><svg viewBox="0 0 24 24"><path d="M12 2v5m0 10v5M2 12h5m10 0h5M12 12h.01"/></svg></div>
+<nav id="skills" aria-label="人物动作">
+<button title="玩手机游戏 · 再按收起" aria-label="玩手机游戏" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 12h5M8.5 9.5v5M15 13.5h.2m2.6-3h.2"/></svg>手游<kbd>1</kbd></button>
+<button title="抽烟" aria-label="抽烟" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 16h16v4H2zM7 16v4m14-4v4m-3-7c0-6-6-2-6-8m9 8c0-7-5-6-5-10"/></svg>抽烟<kbd>2</kbd></button>
+<button title="喝酒" aria-label="喝酒" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M10 3h4m-3 0v5c0 3-3.5 3-3.5 7v5a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1v-5c0-4-3.5-4-3.5-7V3M8 14h8m-8 4h8"/></svg>喝酒<kbd>3</kbd></button>
+<button title="开枪 · 按住连发" aria-label="开枪" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.7"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/><circle cx="12" cy="12" r="1"/></svg>开枪<kbd>4</kbd></button>
+</nav>
 <footer><span><kbd>WASD</kbd> 移动</span><span><kbd>空格</kbd> 跳跃 · 可二段跳</span><span>拖动转向 · 滚轮缩放</span><span><kbd>V</kbd> 视角</span><span><kbd>T</kbd> 日夜</span><span><kbd>F</kbd> 看正脸</span><span><kbd>R</kbd> 复位</span></footer>
 <div id="pad"><div id="thumb"></div></div><button id="jump">跳跃</button>
 <div id="loader"><strong>我的寝室My dorm（室友小人版）</strong><progress id="meter" value="0" max="100"></progress><small id="status">准备进入寝室…</small><button id="retry" hidden>点此重试</button></div><script>__DATA__</script><script>__CODE__</script></html>

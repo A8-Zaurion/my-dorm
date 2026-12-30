@@ -47,7 +47,7 @@ export function player(map) {
   z+=max(0,cos(a))*(7.5*gauss(X-105,py-468,38,14)-4*gauss(x,py-625,22,18)+4*gauss(X-67,py-674,24,18));
   return [x*k,yy(py),z*.000426,(sx-104)/476,1-(sy-112)/748]
  });
- 
+
  for(let s of [-1,1]){
   egg(h,ear,s*.083,-.003,-.002,.016,.028,.016,'ear');
   egg(h,mat(0x9a594e),s*.094,.004,.002,.005,.017,.009);
@@ -228,7 +228,7 @@ export function player(map) {
   g.computeVertexNormals();
   g.setAttribute('color',new T.Float32BufferAttribute(rgb,3));
   g.morphAttributes.position=[];g.morphAttributes.normal=[];
-  for(let j=1;j<=5;j++){
+  for(let j=1;j<=(sign<0?8:5);j++){
    const geom=new T.BufferGeometry(),moved=P.clone();geom.setAttribute('position',moved);geom.setIndex(g.index);
    for(let i=0;i<P.count;i++){
     const y=P.getY(i)-pivot,z=P.getZ(i);
@@ -243,8 +243,8 @@ export function player(map) {
  }
  function animateCloth(){
   for(const {piece,ref,sign} of bendables){
-   const f=Math.min(5,max(0,ref.rotation.x*sign/.32));
-   for(let j=0;j<5;j++)piece.morphTargetInfluences[j]=max(0,1-abs(f-(1+j)));
+   const f=Math.min(piece.morphTargetInfluences.length,max(0,ref.rotation.x*sign/.32));
+   for(let j=0;j<piece.morphTargetInfluences.length;j++)piece.morphTargetInfluences[j]=max(0,1-abs(f-(1+j)));
   }
  }
  for(const {s,arm,hand,leg,shin,foot} of limbs){
@@ -278,9 +278,9 @@ export function player(map) {
  }
 
  let phase=0;
- function pose(t,spd,air,vy,impact,dt=0){
+ function pose(t,spd,air,vy,impact,dt=0,gesture=null){
   phase+=spd*9.55*dt;
-  const wave=sin(phase),sk=abs(wave),rise=air*min(1,max(0,.5+vy*.165)),fall=air-rise;
+  const wave=sin(phase),sk=abs(wave),rise=air*T.MathUtils.smoothstep(vy,-4.2,4.2),fall=air-rise;
   const idle=(1-spd)*(1-air),sway=sin(t*1.52),breath=sin(t*2.62);
   const blink=t%7.63;
   portrait.morphTargetInfluences[0]=max(...[2.33,5.68,6.045].map(c=>exp(-pow((blink-c)/.069,2))));
@@ -296,14 +296,16 @@ export function player(map) {
   h.rotation.z=-upper.rotation.z*.65+idle*.014*cos(t*1.27);
   for(const {s,arm,hand,leg,shin,foot} of limbs){
    let w=s*wave*spd,sw=max(0,s*cos(phase))*spd;
-   arm.rotation.z=s*(.268+.034*sk+.014*idle*breath+.69*rise+1.07*fall+.12*impact);
-   arm.rotation.x=.508*w+s*.64*rise-.225*fall-.15*impact;
-   hand.rotation.x=-.151-.17*spd-.19*max(0,-w)-.53*rise-.18*fall;
+   arm.rotation.y=0;
+   arm.rotation.z=s*(.268+.034*sk+.014*idle*breath+.57*rise+(.79+.085*s)*fall+.12*impact);
+   arm.rotation.x=.508*w+s*.68*rise+(.31*s-.20)*fall-.15*impact;
+   hand.rotation.x=-.151-.17*spd-.19*max(0,-w)-.59*rise-.31*fall;
    leg.rotation.z=s*(.071+.037*air);
    leg.rotation.x=-.605*w-.43*sw-rise*(s>0?1.01:.29)-fall*(s>0?.36:.14)-impact*.48;
    shin.rotation.x=.049+sw*.94+rise*(s>0?.72:1.23)+fall*(s>0?.36:.64)+impact*.94;
    foot.rotation.x=-.05+.48*w-.29*sw+.21*rise+.08*fall-.45*impact;
   }
+  if(gesture)gesture(t);
   animateCloth();contactFloor();
  }
  pose(0,0,0,0,0);model.updateMatrixWorld(true);

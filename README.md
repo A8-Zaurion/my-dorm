@@ -2,17 +2,26 @@
 
 [**打开游戏 · Play**](https://zaurion.shengsongkeji.cn/my-dorm/)　·　[下载单文件游戏](https://github.com/A8-Zaurion/my-dorm/releases/latest/download/My-Dorm.html)　·　[寝室模型](models/Dorm.blend)　·　[室友模型](models/Roommate.blend)　·　[GLB](models/Roommate.glb)　·　[渲染与演示](gallery/)
 
-在浙江工商大学下沙校区钱江湾四人寝，操控一米高的室友，从床梯走到阳台。腾空后再跳一次就能登上上铺。没有任务、登录和计分。
+在浙江工商大学下沙校区钱江湾四人寝，操控约 84 厘米高的室友，从床梯走到阳台。腾空后再跳一次就能登上上铺。没有任务、登录和计分。
 
 ![手机横屏](gallery/844.jpg)
 
 <img src="gallery/play.png" alt="手机扫码玩" width="150">
 
-## 接下来做什么
+## V12 · 室友动作版
 
-**V12 计划优先改进场景真实感、人物动作和手机性能。** 先用七个固定机位对比灯光与材质，再从近处检查室友的表情和落脚。手机端会分别测量首次加载和连续游玩的表现，保留横竖屏下的简单操作。
+按数字键或点屏幕下方的图标。可以直接切换动作，按 Esc 收起道具，按 R 回到过道。
 
-[查看完整路线图与验证方法](ROADMAP.md)　·　[当前可玩版本 v1.0.0](https://github.com/A8-Zaurion/my-dorm/releases/tag/v1.0.0)
+| 按键 | 动作 | 操作 |
+| --- | --- | --- |
+| 1 | 玩手游 | 双手横握手机，屏幕上有跑酷动画。再按一次收起。 |
+| 2 | 抽烟 | 抬手吸一口，放下手后吐出烟雾。 |
+| 3 | 喝酒 | 抬瓶、仰头、喝一口，随后自动收起。 |
+| 4 | 开枪 | 拖动画面瞄准，点按单发，按住连发。支持肩后和第一人称视角。 |
+
+前三个动作会从第一人称切回跟随视角，按 F 可以近看。开枪提供枪口闪光、弹道和落点火花，没有伤害或物品破坏系统。
+
+[查看开发路线图与验证方法](ROADMAP.md)　·　[下载 v1.1.0](https://github.com/A8-Zaurion/my-dorm/releases/tag/v1.1.0)
 
 ## 玩法
 
@@ -20,12 +29,14 @@
 
 电脑用 WASD 或方向键移动，空格跳跃，鼠标拖动转向，滚轮缩放。V 切换第一人称，T 切换昼夜，F 看正脸，R 复位。
 
+走道上单跳约 1.35 米，能跳到桌面。连按两次最高约 1.86 米，可以跳上上铺。洗漱区和阳台上方有遮挡，起跳高度会受限。
+
 用新版 Chrome、Edge 或 Safari 打开在线版，首次加载约 5.9 MB。也可以下载单文件游戏，或在仓库中直接打开 offline.html，离线版约 7.6 MB。需要 WebGL 2、WebAssembly 和浏览器 gzip 解压支持。
 
 ## 模型与源码
 
 - models/Dorm.blend 为 Blender 5.3 制作的 V10，含日间、俯视、夜间和七个原片机位。床面 1.90 × 0.90 米，其余按画面估算。第 04 场景在第 1 至 7 帧切换机位。
-- models/Roommate.blend 与 Roommate.glb 含待机、行走、跳跃。游戏使用 src/hero.js 动态生成人物和动作，src/app.js 负责场景、视角、碰撞和操作。
+- models/Roommate.blend 与 Roommate.glb 保留约 1 米的原始身高及待机、行走、跳跃动画。游戏将人物等比缩小 16%，同步调整碰撞半径和眼高。src/hero.js 生成人物和基础动作，src/actions.js 实现游戏内的四个新动作、手臂关节与道具，src/app.js 负责场景、视角、碰撞和操作。
 - assets 包含模型贴图及简化的 V10 网格和烘焙光照。gallery/game-v9.mp4 为早期版本演示。实时游戏与静态渲染细节有差异。
 - 使用 Node.js 及 Python 3，在仓库根目录执行 `npm ci` 再执行 `python build.py` 生成 index.html、play/ 和 offline.html，无需 Blender。建议先安装含 libwebp 的 FFmpeg 并加入 PATH，缺少时会使用体积更大的原始材质。网页加载器会校验每个分块长度并自动重试。
 - 如需重新导出同结构的寝室，先在根目录创建 cache 文件夹，把 tools 中的 reduce.mjs 与 contact.py 复制进去。执行 `blender --factory-startup -b models/Dorm.blend -P tools/room.py`。安装 numpy、embreex、opencv-python、Pillow 后执行 `python tools/bake.py`，用 cache 里的 room.gz、mats.json、contact.png 更新 assets，再重新构建。改动布局后还需同步修改游戏碰撞范围。
