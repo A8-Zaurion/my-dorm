@@ -23,9 +23,13 @@ header{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-
 @media(max-height:490px){#pad{width:94px;height:94px}#jump{width:70px;height:70px}header{inset:8px 12px auto}.tools,.label{height:40px}}
 #toast{position:fixed;top:22%;left:50%;transform:translateX(-50%);padding:8px 14px;border-radius:15px;background:#101b24ba;pointer-events:none;white-space:nowrap;font-size:13px}
 #loader{letter-spacing:1px}
+#loader{background:radial-gradient(ellipse at 50% 90%,#233f3c,#131f27 80%);padding:16px}
+#meter{appearance:none;width:min(290px,80vw);height:5px;overflow:hidden;border:0;border-radius:15px;background:#fff2;margin:10px auto;accent-color:#b4f6ce}
+#meter::-webkit-progress-bar{background:#ffffff18}#meter::-webkit-progress-value{background:#b4f6ce}
+#retry[hidden]{display:none}#retry{background:#b4f6ce;color:#152d26}
 </style><div id="toast" hidden></div><canvas id="view"></canvas><header>
 <div class="label"><div class="logo"><svg viewBox="0 0 24 24"><path d="M3 20V8m18 15V9H3v8h18M6 9V8h5v3m-5 8v-3h5v3m4-8v11m3-11v11"/></svg></div><strong>我的寝室</strong><small id="zone">过道</small></div>
 <div class="tools"><button id="eye" aria-label="切换第一人称" title="切换第一人称  V"><svg viewBox="0 0 24 24"><path d="M2 12 Q12 -3 22 12 Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button><button id="day" title="切换日夜  T" aria-label="切换日夜"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19m0-14-1.5 1.5m-11 11L5 19"/></svg></button><button id="face" title="看正脸  F" aria-label="看正脸"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 6 0 0 1 16 0M3 7V3h4m10 0h4v4"/></svg></button><button id="reset" title="回到起点  R" aria-label="回到起点"><svg viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/></svg></button><button id="full" title="全屏" aria-label="全屏"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button></div></header>
 <footer><span><kbd>WASD</kbd> 移动</span><span><kbd>空格</kbd> 跳跃 · 可二段跳</span><span>拖动转向 · 滚轮缩放</span><span><kbd>V</kbd> 视角</span><span><kbd>T</kbd> 日夜</span><span><kbd>F</kbd> 看正脸</span><span><kbd>R</kbd> 复位</span></footer>
 <div id="pad"><div id="thumb"></div></div><button id="jump">跳跃</button>
-<div id="loader"><strong>我的寝室My dorm（室友小人版）</strong><small>正在载入寝室和阳台…</small></div><script>__DATA__</script><script>__CODE__</script></html>
+<div id="loader"><strong>我的寝室My dorm（室友小人版）</strong><progress id="meter" value="0" max="100"></progress><small id="status">准备进入寝室…</small><button id="retry" hidden>点此重试</button></div><script>__DATA__</script><script>__CODE__</script></html>

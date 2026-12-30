@@ -1,3 +1,4 @@
+import {reader} from './mesh.js';
 import * as T from 'three';
 import {player} from './hero.js';
 const $=id=>document.getElementById(id),V=(...p)=>new T.Vector3(...p),{max,min,abs,sin,cos,PI,atan2,exp,hypot,sqrt}=Math,clamp=T.MathUtils.clamp;
@@ -234,14 +235,12 @@ function shell(){
  room.add(new T.Mesh(g,m))
 }
 shell();
-function decode(b){const a=atob(b),v=new Uint8Array(a.length);for(let j=0;j<a.length;j++)v[j]=a.charCodeAt(j);return v}
 async function build(){
- let bytes=Uint8Array.fromBase64?Uint8Array.fromBase64(blob):decode(blob);let buf=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
- let off=0;function take(C,n){let a=new C(buf,off,n);off+=a.byteLength;return a}
- const offgrid=[];
+ const read=await reader(geometry);
+ geometry=null;
  for(let [name,m] of mats){
-  let n=m.v,P=take(Int16Array,3*n),N=take(Int8Array,3*n),a=take(Uint8Array,n),uv=take(Uint16Array,n*2),ix;
-  if(n>65535&&off%4){ix=new Uint32Array(buf.slice(off,off+4*m.l));off+=4*m.l}else ix=take(n>65535?Uint32Array:Uint16Array,m.l);
+  const {P,N,a,uv,ix}=read(m);
+  let n=m.v;
   let g=new T.BufferGeometry(),p=new Float32Array(3*n),C=new Uint8Array(3*n);
   const glass=m.alpha<1||['阳台单层玻璃','纱网','回用桶 · 透明 PET','薄壁聚酯 · 桶肩','净水液面','透明瓶身','玻璃','透明包装膜','深色玻璃'].includes(name);
   const lamp=m.emit>0||name.includes('灯管')||name.includes('主机灯带')||name.includes('暖红')||name.includes('屏幕色')||name.includes('深色桌面');
@@ -510,12 +509,12 @@ let last=0;function loop(ms){
  if(paused){requestAnimationFrame(loop);return}let dt=last?clamp((ms-last)/1000,0,.083):0;last=ms;let n=max(1,Math.ceil(dt*120));for(let i=0;i<n;i++)step(dt/n);draw(dt);requestAnimationFrame(loop)
 }
 async function main(){
- await build();await Promise.all(loading);step(0);draw(0);$('loader').remove();if(touch)tip('左手移动 · 滑动转向 · 连按两次跳得更高');
+ await build();await Promise.all(loading);Object.values(assets).forEach(u=>URL.revokeObjectURL(u));step(0);draw(0);$('loader').remove();if(touch)tip('左手移动 · 滑动转向 · 连按两次跳得更高');
  window.diag=()=>({x,d,y,heading,yaw,slide,first,ground,vy,jumps,zoom,draw:gl.info.render,angle:pitch,day:sun,camD});
  
  requestAnimationFrame(loop)
 }
-main().catch(e=>{$('loader').textContent='加载失败 · '+e.message;console.error(e)})
+main().catch(fail)
 
 
 
