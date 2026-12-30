@@ -1,6 +1,6 @@
 # 我的寝室My dorm（室友小人版）
 
-[**打开游戏 · Play**](https://a8-zaurion.github.io/my-dorm/)　·　[寝室模型](models/Dorm.blend)　·　[室友模型](models/Roommate.blend)　·　[GLB](models/Roommate.glb)　·　[渲染与演示](gallery/)
+[**打开游戏 · Play**](https://zaurion.shengsongkeji.cn/my-dorm/)　·　[寝室模型](models/Dorm.blend)　·　[室友模型](models/Roommate.blend)　·　[GLB](models/Roommate.glb)　·　[渲染与演示](gallery/)
 
 在浙江工商大学下沙校区钱江湾四人寝，操控一米高的室友，从床梯走到阳台。双击跳跃可以登上上铺。没有任务、登录和计分。
 
@@ -27,3 +27,4 @@
 ## 许可
 
 代码采用 [MIT](LICENSE)。原创模型、原创贴图及原创渲染采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，署名 A8-Zaurion 并附本仓库链接、许可证链接及修改说明。第三方素材、商标、肖像等权利不在上述授权之内。Three.js 见 [第三方许可](THREE-LICENSE.txt)。
+
