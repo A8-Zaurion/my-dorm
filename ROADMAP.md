@@ -1,10 +1,15 @@
 # 我的寝室 My dorm（室友小人版）｜开发路线图
 
-[在线玩](https://zaurion.shengsongkeji.cn/my-dorm/) · [下载 v1.2.0](https://github.com/A8-Zaurion/my-dorm/releases/tag/v1.2.0) · [浏览渲染图](https://github.com/A8-Zaurion/my-dorm/tree/main/gallery)
+[在线玩](https://zaurion.shengsongkeji.cn/my-dorm/) · [下载 v1.2.1](https://github.com/A8-Zaurion/my-dorm/releases/tag/v1.2.1) · [浏览渲染图](https://github.com/A8-Zaurion/my-dorm/tree/main/gallery)
 
 希望玩家走进寝室时，能认出床帘透进来的光、桌角的纸张和室友走路的样子。游戏继续以自由探索为主，保留移动、转向和跳跃这几项基本操作。
 
-## 当前版本
+## 当前版本 v1.2.1（V14）
+
+- [x] 电脑版点击画面锁定鼠标，移动鼠标就能转向。首次点击只锁定，之后左键单发或按住连发。
+- [x] 按 Esc 释放鼠标，离开窗口时停止连发。保留原有手机摇杆和触屏瞄准。
+
+## v1.2.0（V13）
 
 v1.2.0（V13）沿用 V10 寝室模型，更新浏览器内的持枪动作和操作。
 
@@ -12,7 +17,7 @@ v1.2.0（V13）沿用 V10 寝室模型，更新浏览器内的持枪动作和操
 - [x] 支持鼠标左键开火和按住触屏按钮拖动瞄准。第一人称下也能看到手枪。
 - [x] 调整卫衣下摆，让肩膀转动时下摆仍跟随腰胯。
 
-## 上一版 v1.1.0（V12）
+## v1.1.0（V12）
 
 - [x] 游戏身高从 1 米改为 0.84 米，碰撞半径从 11.9 厘米减至约 10 厘米，第一人称视线同步降低。
 - [x] 加入玩手游、抽烟、喝酒和开枪，支持键盘、触屏、动作切换和长按连发。

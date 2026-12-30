@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>我的寝室My dorm（室友小人版）</title>
 <style> *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;touch-action:none;user-select:none}
-body{margin:0;background:#192734;overflow:hidden;color:white;font:14px/1.5 'Microsoft YaHei UI','PingFang SC',sans-serif}#view{display:block;width:100vw;height:100dvh;cursor:grab}#view:active{cursor:grabbing}
+body{margin:0;background:#192734;overflow:hidden;color:white;font:14px/1.5 'Microsoft YaHei UI','PingFang SC',sans-serif}#view{display:block;width:100vw;height:100dvh;cursor:crosshair}#view:focus{outline:none}
 header,footer{position:fixed;display:flex;align-items:center;gap:9px;pointer-events:none}header{inset:22px 24px auto;justify-content:space-between}
 .label,.tools,footer,#pad,#jump{background:#121b27bf;border:1px solid #ffffff32;box-shadow:0 4px 15px #12121220;backdrop-filter:blur(12px);border-radius:16px;display:flex;align-items:center}.label{gap:12px;height:50px;padding:0 16px 0 11px}.logo{width:31px;height:31px;background:#adf2bc;color:#172b2d;border-radius:10px;display:grid;place-items:center}strong{font-size:15px;letter-spacing:1px;font-weight:650}small{font-size:12px;color:#daf2ec;letter-spacing:1px}#zone{border-left:1px solid #ffffff46;padding-left:12px}
 button{display:grid;place-items:center;border:0;background:transparent;cursor:pointer;color:inherit;font:inherit;pointer-events:auto;border-radius:11px;min-width:41px;height:40px}
@@ -54,7 +54,10 @@ header{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-
  #skills button{height:46px;gap:0;font-size:11px}
 }
 #loader{z-index:4}
-</style><div id="toast" hidden></div><canvas id="view"></canvas><header>
+#mouseHint{color:#b5f7ce}
+@media(max-width:890px){footer{font-size:12px;gap:10px;padding:9px 12px}}
+@media(max-width:800px){footer span:nth-last-child(-n+2){display:none}}
+</style><div id="toast" hidden></div><canvas id="view" tabindex="-1" aria-label="寝室漫游"></canvas><header>
 <div class="label"><div class="logo"><svg viewBox="0 0 24 24"><path d="M3 20V8m18 15V9H3v8h18M6 9V8h5v3m-5 8v-3h5v3m4-8v11m3-11v11"/></svg></div><strong>我的寝室</strong><small id="zone">过道</small></div>
 <div class="tools"><button id="eye" aria-label="切换第一人称" title="切换第一人称  V"><svg viewBox="0 0 24 24"><path d="M2 12 Q12 -3 22 12 Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button><button id="day" title="切换日夜  T" aria-label="切换日夜"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19m0-14-1.5 1.5m-11 11L5 19"/></svg></button><button id="face" title="看正脸  F" aria-label="看正脸"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 6 0 0 1 16 0M3 7V3h4m10 0h4v4"/></svg></button><button id="reset" title="回到起点  R" aria-label="回到起点"><svg viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/></svg></button><button id="full" title="全屏" aria-label="全屏"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button></div></header>
 <div id="aim" hidden><svg viewBox="0 0 24 24"><path d="M12 2v5m0 10v5M2 12h5m10 0h5M12 12h.01"/></svg></div>
@@ -64,6 +67,6 @@ header{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-
 <button title="喝酒" aria-label="喝酒" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M10 3h4m-3 0v5c0 3-3.5 3-3.5 7v5a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1v-5c0-4-3.5-4-3.5-7V3M8 14h8m-8 4h8"/></svg>喝酒<kbd>3</kbd></button>
 <button title="右手持枪 · 按住连发，拖动瞄准" aria-label="开枪" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.7"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/><circle cx="12" cy="12" r="1"/></svg>开枪<kbd>4</kbd></button>
 </nav>
-<footer><span><kbd>WASD</kbd> 移动</span><span><kbd>空格</kbd> 跳跃 · 可二段跳</span><span>拖动转向 · 滚轮缩放</span><span><kbd>V</kbd> 视角</span><span><kbd>T</kbd> 日夜</span><span><kbd>F</kbd> 看正脸</span><span><kbd>R</kbd> 复位</span></footer>
+<footer><span><kbd>WASD</kbd> 移动</span><span><kbd>空格</kbd> 跳跃 · 可二段跳</span><span id="mouseHint">点击画面锁定鼠标</span><span><kbd>V</kbd> 视角</span><span><kbd>T</kbd> 日夜</span><span><kbd>F</kbd> 看正脸</span><span><kbd>R</kbd> 复位</span></footer>
 <div id="pad"><div id="thumb"></div></div><button id="jump">跳跃</button>
 <div id="loader"><strong>我的寝室My dorm（室友小人版）</strong><progress id="meter" value="0" max="100"></progress><small id="status">准备进入寝室…</small><button id="retry" hidden>点此重试</button></div><script>__DATA__</script><script>__CODE__</script></html>

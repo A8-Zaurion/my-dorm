@@ -415,11 +415,14 @@ function onKey(e){
   const n=Number(k.slice(-1));useSkill(n);if(n===4)actions.trigger=true;
   return
  }
- if(k==='KeyV')eyes(!first);else if(k==='KeyT')setSun();else if(k==='Space')jump();else if(k==='KeyF')closeup(!portrait);else if(k==='KeyR')reset();else if(k==='Escape'){clearPointer();closeup(false);actions.cancel()}else{keys.add(k);if(k.match(/^Arrow|^Key[WASD]/))closeup(false)}
+ if(k==='KeyV')eyes(!first);else if(k==='KeyT')setSun();else if(k==='Space')jump();else if(k==='KeyF')closeup(!portrait);else if(k==='KeyR')reset();else if(k==='Escape'){if(locked())document.exitPointerLock();else{clearPointer();closeup(false);actions.cancel()}}else{keys.add(k);if(k.match(/^Arrow|^Key[WASD]/))closeup(false)}
 }
 window.addEventListener('keydown',onKey);window.addEventListener('keyup',e=>{keys.delete(e.code);if(/^(Digit|Numpad)4$/.test(e.code))actions.trigger=false});
 function stopInput(){clearPointer();actions.trigger=false;keys.clear();stickX=stickD=0;queued=-1;secondQueued=false;pointer=null;ball.style.transform='none'}
-window.addEventListener('blur',stopInput);
+window.addEventListener('blur',()=>{
+ stopInput();
+ if(locked())document.exitPointerLock();
+});
 document.addEventListener('visibilitychange',()=>{paused=document.hidden;stopInput();last=performance.now()});
 $('reset').onclick=reset;$('face').onclick=()=>closeup(!portrait);
 $('full').onclick=()=>toggleScreen();
@@ -430,39 +433,71 @@ async function toggleScreen(){
  await document.documentElement.requestFullscreen()
  }catch{tip('可转动手机横屏玩，或添加到主屏幕')}
 }
-let pointer=null,sx=0,sy=0,originX=0,originY=0,shotDelay=0,mouseFiring=false;
+let pointer=null,sx=0,sy=0,mouseFiring=false;
+const locked=()=>document.pointerLockElement===view;
+const canLock=typeof view.requestPointerLock==='function';
+let requesting=false;
 function orbit(dx,dy){
  if(portrait)goal-=dx*.006;
  else{yaw-=dx*.006;pitch=clamp(pitch+dy*.005,first?-1.3:-.71,first?1.31:1.035)}
 }
 function clearPointer(){
- clearTimeout(shotDelay);shotDelay=0;
  if(mouseFiring)actions.trigger=false;
  mouseFiring=false;pointer=null;
 }
-view.onpointerdown=e=>{
- if(pointer!==null)return;
- pointer=e.pointerId;view.setPointerCapture(pointer);sx=originX=e.clientX;sy=originY=e.clientY;
- // A quick drag or right drag always orbits. A click fires, a held click tracks.
- if(e.pointerType==='mouse'&&e.button===0&&!portrait&&(!actions.id||actions.id===4)){
-  shotDelay=setTimeout(()=>{
-   shotDelay=0;mouseFiring=true;useSkill(4);actions.trigger=true;
-  },195);
+function updateMouseHint(){
+ $('mouseHint').textContent=locked()?'鼠标转向 · 左键开火 · Esc 释放':canLock?'点击画面锁定鼠标':'右键拖动转向 · 左键开火';
+}
+updateMouseHint();
+function lockFailed(){
+ if(!requesting)return;
+ requesting=false;
+ tip('未能锁定鼠标，稍后再点画面重试。可用右键拖动转向、按 4 开火');
+}
+document.addEventListener('pointerlockerror',lockFailed);
+document.addEventListener('pointerlockchange',()=>{
+ requesting=false;
+ updateMouseHint();
+ if(locked()){
+  clearPointer();
+  $('toast').hidden=true;
+  view.focus({preventScroll:true});
+ }else{
+  stopInput();
+  if(actions.id===4)actions.cancel();
  }
+});
+document.addEventListener('mousemove',e=>{
+ if(locked()&&!paused)orbit(e.movementX*.55,e.movementY*.66);
+});
+view.onmousedown=e=>{
+ if(e.button!==0||paused||e.sourceCapabilities?.firesTouchEvents)return;
+ e.preventDefault();
+ if(!locked()&&canLock){
+  // The activating click only enters mouse look. Never fire on this click.
+  if(requesting)return;
+  requesting=true;
+  try{view.requestPointerLock()?.catch(lockFailed)}catch{lockFailed()}
+  return;
+ }
+ if(!portrait&&(!actions.id||actions.id===4)){
+  mouseFiring=true;useSkill(4);actions.trigger=true;
+ }
+};
+document.addEventListener('mouseup',e=>{if(e.button===0&&mouseFiring)clearPointer()});
+// Keep touch, pen and unlocked right-button drag separate from relative mouse motion.
+view.onpointerdown=e=>{
+ if(locked()||pointer!==null||(e.pointerType==='mouse'&&e.button===0))return;
+ e.preventDefault();
+ pointer=e.pointerId;view.setPointerCapture(pointer);sx=e.clientX;sy=e.clientY;
 };
 view.onpointermove=e=>{
- if(e.pointerId!==pointer)return;
- if(shotDelay&&hypot(e.clientX-originX,e.clientY-originY)>5){
-  clearTimeout(shotDelay);shotDelay=0
- }
- orbit(e.clientX-sx,e.clientY-sy);sx=e.clientX;sy=e.clientY
+ if(locked()||e.pointerId!==pointer)return;
+ orbit(e.clientX-sx,e.clientY-sy);sx=e.clientX;sy=e.clientY;
 };
-view.onpointerup=e=>{
- if(e.pointerId!==pointer)return;
- if(shotDelay)useSkill(4);
- clearPointer();
+view.onpointerup=view.onpointercancel=view.onlostpointercapture=e=>{
+ if(pointer===e.pointerId)clearPointer()
 };
-view.onpointercancel=view.onlostpointercapture=e=>{if(pointer===e.pointerId)clearPointer()};
 view.oncontextmenu=e=>e.preventDefault();
 view.onwheel=e=>{e.preventDefault();len=clamp(len+e.deltaY*.0013,.89,2.85);closeup(false)};
 let pad=$('pad'),ball=$('thumb');
@@ -475,6 +510,7 @@ pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);joy(e)};pad.onpointermo
 $('jump').onpointerdown=e=>{e.preventDefault();jump()};
 const damp=(u,t,v,dt)=>u+(t-u)*(1-exp(-dt*v)),angle=(a,b)=>atan2(sin(b-a),cos(b-a));
 let camY=FOLLOW,camD=len,sideShift=0;
+const mouseAim=()=>locked()&&!portrait&&(!actions.id||actions.id===4);
 function step(dt){
  elapsed+=dt;if(secondQueued && elapsed-lastJump>=.218){secondQueued=false;if(jumps===1&&!ground)jump()}
  const ax=stickX+Number(keys.has('KeyD')||keys.has('ArrowRight'))-Number(keys.has('KeyA')||keys.has('ArrowLeft')),ad=stickD+Number(keys.has('KeyW')||keys.has('ArrowUp'))-Number(keys.has('KeyS')||keys.has('ArrowDown'));
@@ -511,7 +547,7 @@ function step(dt){
  let fy=floor(x,d,y);sh.position.set(x,fy+.004,-d);sh.material.opacity=.54/(1+4*(y-fy));sh.scale.setScalar(HEIGHT*(1+(y-fy)*.4));
  camFollow=damp(camFollow,y+FOLLOW+clamp(vy*.039,-.23,.15),26,dt);
  camY=damp(camY,camFollow,22,dt);
- shoulder=damp(shoulder,actions.id===4&&!first&&!portrait?1:0,14,dt);
+ shoulder=damp(shoulder,(mouseAim()||actions.id===4)&&!first&&!portrait?1:0,14,dt);
  focus=damp(focus,actions.id>0&&actions.id<4&&speed<.2&&ground?1:0,6,dt);
  zoom=damp(zoom,portrait?1:0,9,dt)
 }
@@ -519,7 +555,7 @@ const zones=['门口','四连桌','床梯','窗边','洗漱区','独卫','阳台
 let lastZone;
 function draw(dt){
  hero.pose(elapsed,speed,air,vy,impact,dt,actions.pose);
- $('aim').hidden=actions.id!==4;
+ $('aim').hidden=!mouseAim()&&actions.id!==4;
  dayMix.value=damp(dayMix.value,sun?1:0,7,dt);
  scene.background.copy(skyB).lerp(skyA,dayMix.value);scene.fog.color.copy(fogB).lerp(fogA,dayMix.value);
  hemi.intensity=1.44+.33*dayMix.value;
@@ -545,7 +581,7 @@ function draw(dt){
  for(let [p,v,l,r] of [[tx,X,.015,3.085],[tz,Z,-8.603,-.035],[ty,Y,.03,d>5.15?2.415:2.833]]){
   if(abs(v)>.00001)limit=min(limit,max(.005,((v>0?r:l)-p)/v))
  }
- let target=(len+(min(len,1.09)-len)*focus+(min(len,1.22)-len)*shoulder)*(1-zoom)+zoom*(.456+.346*focus)*HEIGHT;
+ let target=(len+(min(len,1.09)-len)*focus+(locked()?0:min(len,1.22)-len)*shoulder)*(1-zoom)+zoom*(.456+.346*focus)*HEIGHT;
  if(d>5.136&&d<7.08&&x>1.09&&X>.001)limit=min(limit,(2.518-x)/X+.05);
  if(d>7.063&&X<-.001)limit=min(limit,max(.08,(1.12-x)/X));
  if(d>7.063&&Z<-.001)limit=min(limit,max(.12,(8.509-d)/-Z));
@@ -596,7 +632,8 @@ let last=0;function loop(ms){
 }
 async function main(){
  await build();await Promise.all(loading);Object.values(assets).forEach(u=>URL.revokeObjectURL(u));step(0);draw(0);$('loader').remove();if(touch)tip('左手移动 · 滑动转向 · 连按两次跳得更高');
- window.diag=()=>({armed:actions.armed,lift:actions.lift,height:HEIGHT,radius,skill:actions.id,shots:actions.shots,skillTime:actions.time,impact,x,d,y,heading,yaw,slide,first,ground,vy,jumps,zoom,draw:gl.info.render,angle:pitch,day:sun,camD});
+ else if(canLock)tip('点击画面锁定鼠标 · Esc 释放');
+ window.diag=()=>({locked:locked(),armed:actions.armed,lift:actions.lift,height:HEIGHT,radius,skill:actions.id,shots:actions.shots,skillTime:actions.time,impact,x,d,y,heading,yaw,slide,first,ground,vy,jumps,zoom,draw:gl.info.render,angle:pitch,day:sun,camD});
 
  requestAnimationFrame(loop)
 }
