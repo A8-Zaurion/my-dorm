@@ -132,10 +132,11 @@ const skyA=new T.Color(0xb1d9fa),skyB=new T.Color(0x17243c),fogA=new T.Color(0xb
 const contact=map('contact.png');contact.colorSpace=T.NoColorSpace;contact.flipY=false;contact.wrapS=contact.wrapT=T.ClampToEdgeWrapping;
 function outdoorMat(sh){
  sh.uniforms.contactMap={value:contact};sh.uniforms.glossWeight={value:this.userData.gloss||0};
+ sh.uniforms.finishKind={value:this.userData.finishKind||0};
  cutaway(sh);
  sh.uniforms.sun=dayMix;
  sh.vertexShader='varying vec3 vPos;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vPos=(modelMatrix*vec4(position,1.)).xyz;');
- sh.fragmentShader='uniform float sun, glossWeight; uniform sampler2D contactMap; varying vec3 vPos;\n'+sh.fragmentShader.replace('#include <color_fragment>',`
+ sh.fragmentShader='uniform float sun, glossWeight, finishKind; uniform sampler2D contactMap; varying vec3 vPos;\n'+sh.fragmentShader.replace('#include <color_fragment>',`
  #include <color_fragment>
  float nearDoor=smoothstep(4.8,8.25,-vPos.z);
  vec3 day=vec3(.919,.883,.855)+vec3(.386,.446,.519)*nearDoor;
@@ -157,6 +158,17 @@ function outdoorMat(sh){
  float grazing=pow(1.-abs(dot(viewRay,nn)),3.);
  vec2 xy=vec2(vPos.x,-vPos.z);
  float h=vPos.y;
+ // Cloth and glaze use the existing normal and view vector. No extra texture fetch.
+ if(finishKind==1.){
+   float density=1.-clamp(abs(dot(viewRay,nn)),0.,1.);
+   diffuseColor.a*=.81+1.14*density*density;
+   diffuseColor.rgb+=vec3(.071,.067,.057)*density;
+ }else if(finishKind==2.){
+   diffuseColor.rgb*=mix(.53,1.,smoothstep(.701,.844,h));
+ }else if(finishKind==3.){
+   diffuseColor.rgb*=mix(vec3(.61,.72,.81),vec3(1.),sun);
+   diffuseColor.a+=min(.31,.075*(1.-sun)+.22*grazing);
+ }
  float ao=1.;
  if(abs(nn.y)>.7 && xy.x>0. && xy.x<3.13 && xy.y>0. && xy.y<8.74){
    if(abs(h)<.0006 || (xy.y>7.03 && abs(h+.015)<.0006)){
@@ -282,7 +294,8 @@ async function build(){
   g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('color',new T.BufferAttribute(C,3,true));
   if(m.tex)g.setAttribute('uv',new T.Float16BufferAttribute(uv,2));g.setIndex(new T.BufferAttribute(ix,1));g.computeBoundingSphere();
   let material=new T.MeshBasicMaterial({color:c,map:m.tex?map(m.tex):null,side:T.DoubleSide,transparent:glass,depthWrite:!glass,opacity:m.alpha<1?m.alpha:!glass?1:name==='阳台单层玻璃'?.154:name==='纱网'?.35:name==='净水液面'?.18:name==='深色玻璃'?.43:.51,vertexColors:true});
-  material.userData.gloss=/石榴红釉|蓝紫外壳/.test(name)?.39:/镀铬|铝合金|黄铜/.test(name)?.91:/釉|暖白瓷|透明瓶|水液|纸盒|吹塑|净水|玻璃|桶肩|搪瓷|茶色/.test(name)?.33:/烤漆|黑灰漆|金属|黑石|皮革|仿皮|椅面|浅木桌面|亮面砖|地砖/.test(name)?.112:0;
+  material.userData.finishKind=name.includes('象牙白纱')?1:/旧象牙釉|搪瓷 · 白色旧盆/.test(name)?2:name.includes('阳台单层玻璃')?3:0;
+  material.userData.gloss=/石榴红釉|蓝紫外壳|漱口杯|防水密封胶/.test(name)?.39:/镀铬|铝合金|黄铜/.test(name)?.91:/釉|暖白瓷|透明瓶|水液|纸盒|吹塑|净水|玻璃|桶肩|搪瓷|茶色/.test(name)?.33:/烤漆|黑灰漆|金属|黑石|皮革|仿皮|椅面|浅木桌面|亮面砖|地砖/.test(name)?.112:0;
   material.onBeforeCompile=outdoorMat;
   if(!glass && !m.layer && !m.outside && ix.length>18200){section(g,material,name);continue}
   let mesh=new T.Mesh(g,material);mesh.name=name;room.add(mesh);

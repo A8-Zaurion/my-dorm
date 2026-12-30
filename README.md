@@ -8,13 +8,21 @@
 
 <img src="gallery/play.png" alt="手机扫码玩" width="150">
 
+## V16 · 床帘与盥洗区
+
+![盥洗台与漱口杯](gallery/wash16.png)
+
+在 Blender 场景 04 切到第 4 帧，看窗侧上铺的纱帐和包边。切到第 5 帧，对比方盆、圆盆的内壁和入夜后的玻璃倒影。下铺保留绲边，棉芯增加细褶。桌面、床位和人物操作保持原样。
+
+[上铺白纱](gallery/116-v16.png)　·　[下铺被面](gallery/bed16.png)　·　[洗脸台](gallery/basin16.png)　·　[夜间推拉门](gallery/598-v16.png)　·　[建模依据](MODEL-NOTES.md)
+
 ## V15 · 第二桌与过道
 
 ![第二桌与夹扇](gallery/desk15.png)
 
 根据首段视频 19.50 秒的画面，调整了夹扇朝向、便签、抽纸、散页和桌边接线。新建鼠标外壳、侧灯和滚轮，并调整了红杯釉面与地砖反光。浏览器版重新计算了接触阴影，单独保留风扇网罩等细小结构。
 
-[19.50 秒机位渲染](gallery/79.png)　·　[日间全景](gallery/room15.png)　·　[建模依据](MODEL-NOTES.md)
+[19.50 秒机位渲染](gallery/79.png)　·　[日间全景](gallery/room15.png)
 
 ## 操作
 
@@ -31,7 +39,7 @@
 
 前三个动作会从第一人称切回跟随视角，按 F 可以近看。开枪提供枪口闪光、弹道和落点火花，没有伤害或物品破坏系统。
 
-[查看开发路线图与验证方法](ROADMAP.md)　·　[下载 v1.3.0](https://github.com/A8-Zaurion/my-dorm/releases/tag/v1.3.0)
+[查看开发路线图与验证方法](ROADMAP.md)　·　[下载 v1.4.0](https://github.com/A8-Zaurion/my-dorm/releases/tag/v1.4.0)
 
 ## 玩法
 
@@ -45,9 +53,9 @@
 
 ## 模型与源码
 
-- models/Dorm.blend 为 Blender 5.3 制作的 V15，含日间、俯视、夜间和七个原片机位。床面 1.90 × 0.90 米，其余按画面估算。第 04 场景在第 1 至 7 帧切换机位。
+- models/Dorm.blend 为 Blender 5.3 制作的 V16，含日间、俯视、夜间和七个原片机位。床面 1.90 × 0.90 米，其余按画面估算。第 04 场景在第 1 至 7 帧切换机位。
 - models/Roommate.blend 与 Roommate.glb 保留约 1 米的原始身高及待机、行走、跳跃动画。游戏将人物等比缩小 16%，同步调整碰撞半径和眼高。src/hero.js 生成人物和基础动作，src/actions.js 实现游戏内的四个新动作、手臂关节与道具，src/app.js 负责场景、视角、碰撞和操作。
-- assets 包含模型贴图及简化的 V15 网格和烘焙光照。gallery/game-v9.mp4 为早期版本演示。实时游戏与静态渲染细节有差异。
+- assets 包含模型贴图及简化的 V16 网格和烘焙光照。gallery/game-v9.mp4 为早期版本演示。实时游戏与静态渲染细节有差异。
 - 使用 Node.js 及 Python 3，在仓库根目录执行 `npm ci` 再执行 `python build.py` 生成 index.html、play/ 和 offline.html，无需 Blender。建议先安装含 libwebp 的 FFmpeg 并加入 PATH，缺少时会使用体积更大的原始材质。网页加载器会校验每个分块长度并自动重试。
 - 如需重新导出同结构的寝室，先在根目录创建 cache 文件夹，把 tools 中的 reduce.mjs 与 contact.py 复制进去。执行 `blender --factory-startup -b models/Dorm.blend -P tools/room.py`。安装 numpy、embreex、opencv-python、Pillow 后执行 `python tools/bake.py`，用 cache 里的 room.gz、mats.json、contact.png 更新 assets，再重新构建。改动布局后还需同步修改游戏碰撞范围。
 
