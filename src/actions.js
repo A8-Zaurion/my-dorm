@@ -72,16 +72,31 @@ function drink(p){
  }
 }
 function sidearm(p){
- const frame=solid(0x273543,{roughness:.32,metalness:.23});
+ const frame=solid(0x263643,{roughness:.31,metalness:.34});
+ const slide=add(p,new T.Group());
+ p.userData.slide=slide;
+ // Keep a clear silhouette from the side, with a warm inlay and dark grip.
+ box(p,0x12191e,0,-.037,-.008,.039,.014,.054,.004);
+ box(p,0x252f33,0,.035,.073,.036,.018,.141,.004);
+ const trim=solid(0xd59347,{roughness:.34,metalness:.36});
+ for(const s of [-1,1]){
+  box(slide,trim,s*.0208,.058,.079,.002,.005,.093,.001);
+  box(p,0x47515a,s*.016,.002,-.003,.005,.058,.037,.002).rotation.x=.19;
+ }
+ const skin=solid(0xc88b72);
+ for(let j=0;j<3;j++){
+  const digit=mesh(p,new T.SphereGeometry(1,12,8),skin,.005,.003-.012*j,.024-.002*j);
+  digit.scale.set(.019,.0065,.007);digit.rotation.z=-.12;
+ }
  box(p,ink,0,.009,0,.034,.098,.049,.007).rotation.x=.19;
- box(p,frame,0,.054,.058,.041,.045,.186,.006);
- box(p,0x7992a0,0,.072,.058,.037,.012,.18,.003);
+ box(slide,frame,0,.054,.058,.041,.045,.186,.006);
+ box(slide,0x637683,0,.072,.058,.037,.012,.18,.003);
  box(p,0xe37932,0,.056,.144,.043,.043,.023,.004);
  box(p,ink,0,.024,.047,.01,.038,.009);
  box(p,ink,0,.006,.029,.012,.007,.043);
- box(p,ink,0,.082,.115,.009,.012,.011);
- box(p,bright(0x81f3cc),0,.083,.108,.006,.006,.002);
- for(let i=0;i<5;i++)box(p,ink,0,.052,-.021+.007*i,.042,.027,.003);
+ box(slide,ink,0,.082,.115,.009,.012,.011);
+ box(slide,bright(0x81f3cc),0,.083,.108,.006,.006,.002);
+ for(let i=0;i<5;i++)box(slide,ink,0,.052,-.021+.007*i,.042,.027,.003);
  const port=add(p,new T.Group(),0,.055,.156);port.rotation.x=PI/2;
  tube(port,ink,0,.011,.01);tube(port,metal,.005,.006,.001);
  return port;
@@ -121,22 +136,43 @@ export function createActions(hero,scene,camera,rects){
  const muzzle=sidearm(props[4]);
  const fps=add(camera,new T.Group());fps.visible=false;scene.add(camera);
  const fpsMuzzle=sidearm(fps);fps.rotation.y=PI;
- box(fps,0xba8066,0,-.015,.005,.054,.072,.068,.014);
- box(fps,0x1f242c,0,-.076,-.048,.076,.109,.155,.023).rotation.x=.68;
+ const skin=solid(0xc48a70,{roughness:.83});
+ function rounded(x,y,z,w,h,d,tilt){
+  const part=mesh(fps,new T.SphereGeometry(1,20,14),skin,x,y,z);
+  part.scale.set(w,h,d);part.rotation.x=tilt;
+ }
+ rounded(-.012,-.019,-.014,.029,.04,.038,.35);
+ rounded(.008,-.014,-.029,.023,.032,.024,.5);
+ rounded(.023,.005,-.003,.011,.013,.041,-.22);
+ for(let j=0;j<3;j++)rounded(-.009,-.002-j*.012,.019-.003*j,.022,.008,.012,.14);
+ const sleeve=add(fps,new T.Group(),-.01,-.053,-.04);
+ sleeve.rotation.x=.93;
+ tube(sleeve,0x14191f,-.007,.037,.026,.033);
+ tube(sleeve,0x2b3039,-.089,.049,.142,.038);
+ for(let j=0;j<3;j++)tube(sleeve,0x252d32,-.006-.004*j,.037,.002);
  const flash=add(scene,new T.Group());flash.visible=false;
- for(let k=0;k<5;k++){
-  const ray=mesh(flash,new T.OctahedronGeometry(1),bright(k?0xffad36:0xfffede),0,0,.054);
-  ray.scale.set(.023,.025,k?.088:.137);ray.rotation.set(k?.47:0,0,0,'ZXY');ray.rotation.z=k*PI/2;
+ const haze=puffTexture();
+ for(const [r,color,depth] of [[.254,0xff781a,.046],[.129,0xffb12a,.038],[.062,0xfff5c6,.045]]){
+  const halo=add(flash,new T.Sprite(new T.SpriteMaterial({map:haze,color,opacity:.92,
+   transparent:true,blending:T.AdditiveBlending,depthWrite:false})),0,0,depth);
+  halo.scale.set(r,r,1);
+ }
+ for(let k=0;k<7;k++){
+  const ray=mesh(flash,new T.OctahedronGeometry(1),new T.MeshBasicMaterial({
+   color:k?0xffca63:0xfffee2,transparent:true,depthWrite:false,blending:T.AdditiveBlending}),0,0,.051);
+  ray.scale.set(k?.004:.012,k?.006:.013,k?.037+.023*sin(k*17):.085);
+  ray.rotation.set(k?.62:0,0,k*PI/3,'ZXY');
  }
  const glow=lamp(scene,0xffbb62,0,.76);
  const trace=mesh(scene,new T.CylinderGeometry(.002,.004,1,6),new T.MeshBasicMaterial({color:0xffdd8a,transparent:true,depthWrite:false}));trace.visible=false;
  const marks=Array.from({length:10},()=>{let a=mesh(scene,new T.OctahedronGeometry(.006),bright(0xffc765));a.visible=false;return a});
- const smokeMap=puffTexture(),cloud=Array.from({length:26},()=>{
+ const smokeMap=haze,cloud=Array.from({length:26},()=>{
   const o=add(scene,new T.Sprite(new T.SpriteMaterial({map:smokeMap,depthWrite:false,color:0xd7dfeb,transparent:true})));o.visible=false;return o});
  const blockers=rects.map(b=>new T.Box3(V(b.x0,-.15,-b.d1),V(b.x1,b.top,-b.d0)));
  const room=new T.Box3(V(.01,0,-8.55),V(3.09,2.81,-.015));
  const hitPoint=V(),from=V(),to=V();
  fps.traverse(obj=>obj.layers.set(1));camera.layers.enable(1);
+ let lift=0,kick=0,bob=0,sweep=0;
  let id=0,time=0,retire=-1,pending=0,shot=-1,fire=false,life=2;
  let smokeClock=0,puff=0,pressed=false,shots=0,fp=false,aim=0;
  const buttons=[...document.querySelectorAll('#skills button')];
@@ -144,7 +180,7 @@ export function createActions(hero,scene,camera,rects){
   buttons.forEach((b,i)=>{b.classList.toggle('selected',n===i+1);b.setAttribute('aria-pressed',String(n===i+1))});
  }
  function start(n){
-  id=n;time=0;retire=-1;pending=0;shot=n===4?.235:-1;indicate(n)
+  id=n;time=0;retire=-1;pending=0;shot=n===4?(fp?.095:.215):-1;indicate(n)
  }
  function cancel(){
   pending=0;shot=-1;pressed=false;
@@ -161,7 +197,7 @@ export function createActions(hero,scene,camera,rects){
   cancel();pending=n;indicate(n)
  }
  function stop(){
-  smokeClock=0;
+  lift=kick=smokeClock=0;
   props.forEach(o=>o.visible=false);fps.visible=trace.visible=flash.visible=false;
   for(const obj of [...cloud,...marks])obj.visible=false;
   start(0);pressed=fire=false;life=2;
@@ -184,7 +220,7 @@ export function createActions(hero,scene,camera,rects){
   const path=hitPoint.clone().sub(from);
   trace.position.lerpVectors(from,hitPoint,.5);trace.scale.y=path.length();
   trace.quaternion.setFromUnitVectors(V(0,1,0),path.normalize());
-  flash.position.copy(from);flash.quaternion.setFromUnitVectors(V(0,0,1),path);
+  flash.position.copy(from);flash.quaternion.setFromUnitVectors(V(0,0,1),path);flash.rotateZ(shots*2.4);
   life=0;shots++;
  }
  function advance(dt,isFirst,pitch){
@@ -196,17 +232,70 @@ export function createActions(hero,scene,camera,rects){
   if(id===4&&retire<0&&pressed&&life>.27&&shot<0&&time>.29)fire=true;
   if(retire<0&&((id===2&&time>3.75)||(id===3&&time>2.78)||(id===4&&!pressed&&life>1.05&&shot<0&&!fire)))cancel();
  }
- function pose(t){
-  if(!id)return;
-  const weight=smooth(0,id===4?.22:.36,time)*(retire<0?1:1-smooth(0,.21,time-retire));
-  const hold=props[id];hold.visible=weight>.01;
+ // Carry is the resting pose. Only the three other props occupy the right
+ // hand temporarily. Lift, recoil and the return to rest share one continuous rig.
+ function pose(t,spd,air,rise,fall,impact,wave){
+  const release=retire<0?1:1-smooth(0,.21,time-retire);
+  const weight=id?smooth(0,id===4?(fp?.089:.195):.36,time)*release:0;
+  lift=id===4?weight:0;
+  const prop=id>0&&id<4?weight:0;
+  const carry=1-prop;
+  const [main,other]=hero.limbs;
+  const gun=props[4];
+  const idle=(1-spd)*(1-air),breath=sin(t*2.62),stride=wave*spd;
+  kick=lift*(exp(-life*11)*sin(min(PI,life*27))*1.84
+          -.16*exp(-((life-.166)**2)/.002));
+  // Shift the weight to one hip, with a staggered stance and a free left hand.
+  bob=.0018*breath+.004*abs(stride)-.009*impact+.006*rise-.004*fall;
+  sweep=.006*stride+.002*sin(1.5*t);
+  const turn=carry*(.245*idle+.12*air)+lift*(.52-.15*idle+.14*stride);
+  hero.root.position.x+=carry*(.017*idle-.024*lift);
+  hero.root.rotation.y+=carry*(-.085*idle+.16*lift);
+  spine.rotation.y+=turn;
+  spine.rotation.z+=carry*(.038*idle-.032*rise-.06*lift+.023*kick);
+  spine.rotation.x+=carry*(-.04*idle+.108*lift-.058*kick);
+  hero.h.rotation.y-=turn*.9+carry*(-.09*idle+.135*lift);
+  hero.h.rotation.x+=carry*(.04*idle+lift*(.56*aim-.115)+.02*kick);
+  hero.h.rotation.z+=carry*(-.063*idle+.018*lift);
+  for(const {s,leg,shin,foot} of hero.limbs){
+   const plant=carry*idle;
+   leg.rotation.z+=s*plant*(.066+.082*lift);
+   leg.rotation.x+=plant*(.124*s-.063-.029*lift);
+   shin.rotation.x+=plant*(.116+.048*s+.06*lift);
+   foot.rotation.x-=plant*(.172*s+.053+.031*lift);
+   foot.rotation.y=plant*(s*.185-.058);
+  }
+  const loose=carry*idle;
+  // Left hand rests at the pocket. During motion it swings for balance.
+  // It never targets the gun or the shooting wrist.
+  reach(other,V(.087+.057*lift,-.002+.013*lift,.086-.053*lift),loose);
+  other.arm.rotation.z-=carry*air*.29;
+  other.hand.rotation.x-=carry*(spd*.35+air*.26);
+  const hand=V(-.193-.024*air,-.056+.074*spd+.086*rise+.035*fall+.004*breath,
+               .109+.059*spd+.048*stride+.068*air);
+  const pitch=clamp(aim-.042+.036*spd,-1.15,1.21);
+  const extend=.278-.043*kick;
+  const bearing=-hero.root.rotation.y-spine.rotation.y-.072;
+  hand.lerp(V(-.123+extend*sin(bearing)*cos(pitch),
+                .183-.19*sin(pitch)+.038*kick+.002*breath,
+                extend*cos(bearing)*cos(pitch)),lift);
+  reach(main,hand,carry);
+  gun.position.copy(palm(main));
+  const low=.807-.31*spd-.49*rise-.19*fall+.093*impact-.07*stride+.023*breath;
+  gun.rotation.set(low*(1-lift)+(pitch*.77-.23*kick)*lift,
+                   (-1.32+.51*spd+.29*air)*(1-lift)+bearing*lift,
+                   -.14-.12*lift-.08*kick,'YXZ');
+  const size=1-smooth(.035,.50,prop);
+  gun.visible=size>.001;
+  gun.scale.set(size,.82*size,size);
+  gun.userData.slide.position.z=fps.userData.slide.position.z=-.027*max(0,kick);
+  if(!id||id===4)return;
+  const hold=props[id];hold.visible=prop>.01;
   const sip=smooth(.36,1.03,time)*(1-smooth(1.85,2.52,time));
   const draw=smooth(.48,1.26,time)*(1-smooth(1.99,2.71,time));
-  const recoil=exp(-life*12)*sin(min(PI,life*26));
-  hero.h.rotation.x+=weight*(id===1?.43+.04*sin(2.4*t):id===2?.103*draw-.077*max(0,1-abs(time-2.65)*2):id===3?-.39*sip:aim*.59);
+  hero.h.rotation.x+=weight*(id===1?.43+.04*sin(2.4*t):id===2?.103*draw-.077*max(0,1-abs(time-2.65)*2):-.39*sip);
   hero.h.rotation.y+=weight*(id===2?-.117:0);
   const lips=V(0,-.057,.083).multiply(hero.h.scale).applyQuaternion(hero.h.quaternion).add(hero.h.position);
-  const [main,other]=hero.limbs;
   const target=V(),basis=new T.Euler(),offset=V();
   if(id===1){
    target.set(0,.155+.006*sin(3*t),.238);basis.set(.53,.06*sin(2.83*t),.061*sin(4.3*t));
@@ -228,24 +317,18 @@ export function createActions(hero,scene,camera,rects){
     offset.set(.035,.107,0);
     target.copy(rim).sub(offset.clone().applyEuler(basis));
    }
-   if(id===4){
-    basis.set(aim-.34*recoil,0,0);
-    target.set(-.084,.185-.152*sin(aim)+.026*recoil,.275*cos(aim)-.028*recoil);
-    reach(other,target.clone().add(V(.052,-.025,-.029)),weight);
-   }
    reach(main,target,weight);
    hold.position.copy(palm(main)).add(offset.applyEuler(basis))
   }
   hold.rotation.copy(basis);
-  const size=smooth(0,.48,weight);
-  hold.scale.setScalar(size);
-  if(id===4)fps.rotation.x=-.27*recoil;
+  hold.scale.setScalar(smooth(.42,.86,weight));
  }
  function display(dt){
-  fps.visible=fp&&id===4;
-  const ready=smooth(0,.23,time)*(retire<0?1:1-smooth(0,.21,time-retire));
-  fps.position.set(min(.081,.092*camera.aspect),-.12-(1-ready)*.21,-.183);
-  fps.scale.setScalar(.77);
+  fps.visible=fp&&props[4].visible;
+  const rest=1-lift;
+  fps.position.set(min(.085+.052*rest,.126*camera.aspect)+sweep,-.104-.025*rest+.01*kick+bob,-.185-.035*rest+.019*kick);
+  fps.rotation.set(.18*rest-.245*kick,PI+.15*rest,.11+.1*rest+.068*kick,'YXZ');
+  fps.scale.setScalar(.68*props[4].scale.x);
   if(fire){shoot();fire=false}
   trace.visible=life<.103;flash.visible=life<.078;
   if(trace.visible)trace.material.opacity=.89*(1-life/.103);
@@ -286,5 +369,5 @@ export function createActions(hero,scene,camera,rects){
    o.material.opacity=.47*(1-a/.985);if(a>.97)o.visible=false
   }
  }
- return {choose,cancel,stop,advance,pose,display,get id(){return id},get time(){return time},get shots(){return shots},set trigger(b){pressed=b}};
+ return {choose,cancel,stop,advance,pose,display,get armed(){return props[4].visible},get lift(){return lift},get id(){return id},get time(){return time},get shots(){return shots},set trigger(b){pressed=b}};
 }

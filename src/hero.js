@@ -141,8 +141,8 @@ export function player(map) {
   return [w*t,y,-.005+(.037+.014*(1-v)**3+.003*v)*z,.502+t*.121,.116+.025*sin(a*3+v*4)]
  });
  neck.geometry.setAttribute('color',new T.Float32BufferAttribute(neckRGB,3));
- loft(upper,shirt,'hoodie',[[-.071,.083,.056],[-.066,.091,.063],[-.055,.108,.079],[-.041,.115,.084],[-.014,.12,.085],[.018,.118,.086],[.052,.115,.087],[.09,.113,.083],[.129,.121,.085],[.168,.127,.084],[.19,.129,.079],[.215,.115,.068],[.233,.077,.047],[.237,.012,.012]],.0028,1,true);
- loft(upper,cuff,'hem',[[-.068,.101,.073],[-.061,.111,.078],[-.047,.113,.08]],.001);
+ loft(upper,shirt,'hoodie',[[-.071,.108,.068],[-.066,.122,.084],[-.055,.136,.098],[-.041,.135,.099],[-.014,.13,.095],[.018,.122,.089],[.052,.115,.087],[.09,.113,.083],[.129,.121,.085],[.168,.127,.084],[.19,.129,.079],[.215,.115,.068],[.233,.077,.047],[.237,.012,.012]],.0028,1,true);
+ loft(upper,cuff,'hem',[[-.068,.127,.091],[-.061,.132,.095],[-.047,.135,.097]],.001);
  egg(upper,clothes,0,.198,-.069,.094,.079,.059,'hood');
  for(let obj of h.children)if(obj.name.startsWith('locks_')||obj.name==='hair')crown(obj);
  egg(upper,coal,0,.244,0,.065,.025,.067,'collar');
@@ -160,7 +160,7 @@ export function player(map) {
   egg(upper,eyelet,.02*s,.084+.008*s,.093,.0025,.0064,.0025);
   line(upper,cuff,[[.075*s,.221,.04],[.114*s,.203,.047],[.125*s,.19,.018],[.122*s,.187,-.04]],.0023);
  }
- loft(root,denim,'waist',[[-.092,.037,.044],[-.081,.067,.051],[-.065,.102,.061],[-.043,.108,.064],[-.012,.107,.062],[.001,.093,.056]],.0016);
+ loft(root,denim,'waist',[[-.092,.037,.044],[-.081,.067,.051],[-.065,.094,.053],[-.043,.099,.059],[-.012,.098,.057],[.001,.093,.056]],.0016);
  const limbs=[];
  for(let s of [-1,1]){
   let arm=joint(upper,'shoulder_'+s,s*.123,.18);let hand=joint(arm,'elbow_'+s,0,-.135);
@@ -205,6 +205,28 @@ export function player(map) {
   }
   m.material=m.material.clone();m.material.vertexColors=true;
   m.geometry.setAttribute('color',new T.Float32BufferAttribute(cols,3));m.geometry.computeVertexNormals()
+ }
+ // Pin the hem to the hips, fading to the chest rotation above the waist.
+ // This keeps the back of the jeans inside the hoodie during the shoulder turn.
+ const hemMeshes=['hoodie','hem'].map(name=>{
+  const g=upper.getObjectByName(name).geometry;
+  const pos=g.attributes.position;
+  return {g,pos,rest:pos.clone()};
+ });
+ const undo=new T.Matrix4(),lap=V(),rib=V();
+ function settleHem(){
+  upper.updateMatrix();undo.copy(upper.matrix).invert();
+  for(const {g,pos,rest} of hemMeshes){
+   for(let i=0;i<rest.count;i++){
+    rib.fromBufferAttribute(rest,i);
+    if(rib.y>.086)continue;
+    const pin=1-T.MathUtils.smoothstep(rib.y,-.032,.086);
+    lap.copy(rib).multiply(upper.scale).applyMatrix4(undo);
+    rib.lerp(lap,pin);
+    pos.setXYZ(i,rib.x,rib.y,rib.z);
+   }
+   pos.needsUpdate=true;g.computeVertexNormals();
+  }
  }
  const bendables=[];
  function clothTube(parent,material,name,s,rows,pivot,span,sign,ref){
@@ -255,7 +277,7 @@ export function player(map) {
    }
   }
   clothTube(leg,denim,'trousers_'+s,s,[
-    [.032,.044,.048,0],[.018,.051,.06,0],[-.011,.058,.062,0],[-.046,.057,.063,0],
+    [.032,.038,.034,0],[.018,.043,.046,0],[-.011,.049,.048,0],[-.046,.052,.052,0],
     [-.08,.055,.059,0],[-.123,.052,.054,0],[-.149,.05,.05,.002],[-.166,.047,.051,.005],[-.18,.046,.052,.003],
     [-.193,.048,.048,.001],[-.209,.046,.05,-.002],[-.248,.047,.053,-.002],[-.273,.049,.053,0],[-.301,.051,.054,.002],
     [-.319,.053,.058,.003],[-.328,.052,.053,.003],[-.344,.056,.058,.008],[-.351,.053,.059,.009],[-.355,.05,.055,.009]],-.179,.058,1,shin);
@@ -303,10 +325,11 @@ export function player(map) {
    leg.rotation.z=s*(.071+.037*air);
    leg.rotation.x=-.605*w-.43*sw-rise*(s>0?1.01:.29)-fall*(s>0?.36:.14)-impact*.48;
    shin.rotation.x=.049+sw*.94+rise*(s>0?.72:1.23)+fall*(s>0?.36:.64)+impact*.94;
+   foot.rotation.y=0;
    foot.rotation.x=-.05+.48*w-.29*sw+.21*rise+.08*fall-.45*impact;
   }
-  if(gesture)gesture(t);
-  animateCloth();contactFloor();
+  if(gesture)gesture(t,spd,air,rise,fall,impact,wave);
+  settleHem();animateCloth();contactFloor();
  }
  pose(0,0,0,0,0);model.updateMatrixWorld(true);
  const topPoint=V();let highest=0;

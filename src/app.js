@@ -381,7 +381,7 @@ function jump(){
   jumps=edge?1:2;ground=false;lastJump=elapsed;active=true;queued=-1;secondQueued=false
  }else if(vy<0 && y-floor(x,d,y)<.4)queued=elapsed+.13
 }
-function reset(){eyes(false);actions.stop();launch=present=null;landPulse=focus=shoulder=0;
+function reset(){clearPointer();eyes(false);actions.stop();launch=present=null;landPulse=focus=shoulder=0;
  x=1.475;d=2.14;y=0;vy=vx=vd=0;heading=yaw=0;pitch=.186;len=1.72;ground=true;jumps=0;air=0;zoom=0;sideShift=0;camY=camFollow=FOLLOW;camD=len;lastJump=-1;secondQueued=false;queued=-1;contactTime=-1;speed=impact=0;active=false;keys.clear();stickX=stickD=0;closeup(false)
 }
 function useSkill(n){
@@ -394,7 +394,15 @@ for(const [i,btn] of [...document.querySelectorAll('#skills button')].entries())
  btn.onpointerdown=e=>{
   if(e.button!==0)return;
   e.preventDefault();btn.setPointerCapture(e.pointerId);
-  useSkill(i+1);if(i===3)actions.trigger=true;
+  useSkill(i+1);
+  if(i===3){
+   actions.trigger=true;
+   let px=e.clientX,py=e.clientY;
+   btn.onpointermove=m=>{
+    if(m.pointerId!==e.pointerId||!btn.hasPointerCapture(m.pointerId))return;
+    orbit(m.clientX-px,m.clientY-py);px=m.clientX;py=m.clientY;
+   }
+  }
  };
  btn.onlostpointercapture=btn.onpointerup=btn.onpointercancel=()=>{if(i===3)actions.trigger=false};
  btn.onclick=e=>{if(!e.detail)useSkill(i+1)};
@@ -407,10 +415,10 @@ function onKey(e){
   const n=Number(k.slice(-1));useSkill(n);if(n===4)actions.trigger=true;
   return
  }
- if(k==='KeyV')eyes(!first);else if(k==='KeyT')setSun();else if(k==='Space')jump();else if(k==='KeyF')closeup(!portrait);else if(k==='KeyR')reset();else if(k==='Escape'){closeup(false);actions.cancel()}else{keys.add(k);if(k.match(/^Arrow|^Key[WASD]/))closeup(false)}
+ if(k==='KeyV')eyes(!first);else if(k==='KeyT')setSun();else if(k==='Space')jump();else if(k==='KeyF')closeup(!portrait);else if(k==='KeyR')reset();else if(k==='Escape'){clearPointer();closeup(false);actions.cancel()}else{keys.add(k);if(k.match(/^Arrow|^Key[WASD]/))closeup(false)}
 }
 window.addEventListener('keydown',onKey);window.addEventListener('keyup',e=>{keys.delete(e.code);if(/^(Digit|Numpad)4$/.test(e.code))actions.trigger=false});
-function stopInput(){actions.trigger=false;keys.clear();stickX=stickD=0;queued=-1;secondQueued=false;pointer=null;ball.style.transform='none'}
+function stopInput(){clearPointer();actions.trigger=false;keys.clear();stickX=stickD=0;queued=-1;secondQueued=false;pointer=null;ball.style.transform='none'}
 window.addEventListener('blur',stopInput);
 document.addEventListener('visibilitychange',()=>{paused=document.hidden;stopInput();last=performance.now()});
 $('reset').onclick=reset;$('face').onclick=()=>closeup(!portrait);
@@ -422,12 +430,40 @@ async function toggleScreen(){
  await document.documentElement.requestFullscreen()
  }catch{tip('可转动手机横屏玩，或添加到主屏幕')}
 }
-let pointer=null,sx=0,sy=0;
-view.onpointerdown=e=>{pointer=e.pointerId;view.setPointerCapture(pointer);sx=e.clientX;sy=e.clientY};
-view.onpointermove=e=>{if(e.pointerId!==pointer)return;let dx=(e.clientX-sx)*.006,dy=(e.clientY-sy)*.005;
- if(portrait)goal-=dx;else{yaw-=dx;pitch=clamp(pitch+dy,first?-1.3:-.71,first?1.31:1.035)}
- sx=e.clientX;sy=e.clientY};
-view.onlostpointercapture=()=>pointer=null;
+let pointer=null,sx=0,sy=0,originX=0,originY=0,shotDelay=0,mouseFiring=false;
+function orbit(dx,dy){
+ if(portrait)goal-=dx*.006;
+ else{yaw-=dx*.006;pitch=clamp(pitch+dy*.005,first?-1.3:-.71,first?1.31:1.035)}
+}
+function clearPointer(){
+ clearTimeout(shotDelay);shotDelay=0;
+ if(mouseFiring)actions.trigger=false;
+ mouseFiring=false;pointer=null;
+}
+view.onpointerdown=e=>{
+ if(pointer!==null)return;
+ pointer=e.pointerId;view.setPointerCapture(pointer);sx=originX=e.clientX;sy=originY=e.clientY;
+ // A quick drag or right drag always orbits. A click fires, a held click tracks.
+ if(e.pointerType==='mouse'&&e.button===0&&!portrait&&(!actions.id||actions.id===4)){
+  shotDelay=setTimeout(()=>{
+   shotDelay=0;mouseFiring=true;useSkill(4);actions.trigger=true;
+  },195);
+ }
+};
+view.onpointermove=e=>{
+ if(e.pointerId!==pointer)return;
+ if(shotDelay&&hypot(e.clientX-originX,e.clientY-originY)>5){
+  clearTimeout(shotDelay);shotDelay=0
+ }
+ orbit(e.clientX-sx,e.clientY-sy);sx=e.clientX;sy=e.clientY
+};
+view.onpointerup=e=>{
+ if(e.pointerId!==pointer)return;
+ if(shotDelay)useSkill(4);
+ clearPointer();
+};
+view.onpointercancel=view.onlostpointercapture=e=>{if(pointer===e.pointerId)clearPointer()};
+view.oncontextmenu=e=>e.preventDefault();
 view.onwheel=e=>{e.preventDefault();len=clamp(len+e.deltaY*.0013,.89,2.85);closeup(false)};
 let pad=$('pad'),ball=$('thumb');
 function joy(e){
@@ -501,15 +537,15 @@ function draw(dt){
  let offset=nearTable*(1-zoom)*clamp((sin(a)+.71)*1.55,0,1)*(cos(a)>=0?-1:1);
  sideShift=damp(sideShift,offset,10,dt);
  a+=sideShift*.88;b+=abs(sideShift)*.136;
- const across=shoulder*clamp(.32*innerWidth/innerHeight,.155,.31);
+ const across=shoulder*clamp(.38*innerWidth/innerHeight,.167,.334);
  let tx=clamp(x+across*cos(a),.03,3.07),tz=clamp(-d-across*sin(a),-8.5,-.04);
- let ty=(camY+.063*focus+.202*shoulder)*(1-zoom)+(y+HEIGHT*(.879-.172*focus))*zoom;
+ let ty=(camY+.063*focus+.161*shoulder)*(1-zoom)+(y+HEIGHT*(.879-.172*focus))*zoom;
  let X=sin(a)*cos(b),Z=cos(a)*cos(b),Y=sin(b);
  let limit=8;
  for(let [p,v,l,r] of [[tx,X,.015,3.085],[tz,Z,-8.603,-.035],[ty,Y,.03,d>5.15?2.415:2.833]]){
   if(abs(v)>.00001)limit=min(limit,max(.005,((v>0?r:l)-p)/v))
  }
- let target=(len+(min(len,1.09)-len)*focus+(min(len,1.12)-len)*shoulder)*(1-zoom)+zoom*(.456+.346*focus)*HEIGHT;
+ let target=(len+(min(len,1.09)-len)*focus+(min(len,1.22)-len)*shoulder)*(1-zoom)+zoom*(.456+.346*focus)*HEIGHT;
  if(d>5.136&&d<7.08&&x>1.09&&X>.001)limit=min(limit,(2.518-x)/X+.05);
  if(d>7.063&&X<-.001)limit=min(limit,max(.08,(1.12-x)/X));
  if(d>7.063&&Z<-.001)limit=min(limit,max(.12,(8.509-d)/-Z));
@@ -560,7 +596,7 @@ let last=0;function loop(ms){
 }
 async function main(){
  await build();await Promise.all(loading);Object.values(assets).forEach(u=>URL.revokeObjectURL(u));step(0);draw(0);$('loader').remove();if(touch)tip('左手移动 · 滑动转向 · 连按两次跳得更高');
- window.diag=()=>({height:HEIGHT,radius,skill:actions.id,shots:actions.shots,skillTime:actions.time,impact,x,d,y,heading,yaw,slide,first,ground,vy,jumps,zoom,draw:gl.info.render,angle:pitch,day:sun,camD});
+ window.diag=()=>({armed:actions.armed,lift:actions.lift,height:HEIGHT,radius,skill:actions.id,shots:actions.shots,skillTime:actions.time,impact,x,d,y,heading,yaw,slide,first,ground,vy,jumps,zoom,draw:gl.info.render,angle:pitch,day:sun,camD});
 
  requestAnimationFrame(loop)
 }
