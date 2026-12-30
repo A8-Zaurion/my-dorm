@@ -184,6 +184,12 @@ function outdoorMat(sh){
  diffuseColor.rgb*=aoCorner*(.987+.026*grain);
  float spill=max(0.,1.-distance(vPos,vec3(2.8,1.14,-2.79))*1.068);
  diffuseColor.rgb*=mix(night,day,sun)*ao*(1.+vec3(.024,.074,.156)*spill*spill);
+ // Low intensity spill from the existing red night light and the mouse light guide.
+ if(xy.x>2.20 && xy.x<2.91 && xy.y>2.4 && xy.y<3.08 && h>.64 && h<.96){
+   float deskGlow=max(0.,1.-length((vPos-vec3(2.562,.78,-2.756))*vec3(6.,8.,7.)));
+   float rim=max(0.,1.-distance(vPos,vec3(2.36,.688,-2.679))*11.);
+   diffuseColor.rgb+=vec3(.46,.052,.028)*deskGlow*deskGlow+vec3(.035,.103,.31)*rim*rim;
+ }
  if(xy.y>7.07 && xy.y<8.65 && h<.01){
   vec2 projected=xy+vec2(.21,2.4)*h;
   float offset=(8.604-projected.y)*.412;
@@ -276,7 +282,7 @@ async function build(){
   g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('color',new T.BufferAttribute(C,3,true));
   if(m.tex)g.setAttribute('uv',new T.Float16BufferAttribute(uv,2));g.setIndex(new T.BufferAttribute(ix,1));g.computeBoundingSphere();
   let material=new T.MeshBasicMaterial({color:c,map:m.tex?map(m.tex):null,side:T.DoubleSide,transparent:glass,depthWrite:!glass,opacity:m.alpha<1?m.alpha:!glass?1:name==='阳台单层玻璃'?.154:name==='纱网'?.35:name==='净水液面'?.18:name==='深色玻璃'?.43:.51,vertexColors:true});
-  material.userData.gloss=/镀铬|铝合金|黄铜/.test(name)?.91:/釉|暖白瓷|透明瓶|水液|纸盒|吹塑|净水|玻璃|桶肩|搪瓷|茶色/.test(name)?.33:/烤漆|黑灰漆|金属|黑石|皮革|仿皮|椅面|浅木桌面|亮面砖|地砖/.test(name)?.112:0;
+  material.userData.gloss=/石榴红釉|蓝紫外壳/.test(name)?.39:/镀铬|铝合金|黄铜/.test(name)?.91:/釉|暖白瓷|透明瓶|水液|纸盒|吹塑|净水|玻璃|桶肩|搪瓷|茶色/.test(name)?.33:/烤漆|黑灰漆|金属|黑石|皮革|仿皮|椅面|浅木桌面|亮面砖|地砖/.test(name)?.112:0;
   material.onBeforeCompile=outdoorMat;
   if(!glass && !m.layer && !m.outside && ix.length>18200){section(g,material,name);continue}
   let mesh=new T.Mesh(g,material);mesh.name=name;room.add(mesh);

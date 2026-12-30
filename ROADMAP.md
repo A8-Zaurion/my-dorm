@@ -1,10 +1,16 @@
 # 我的寝室 My dorm（室友小人版）｜开发路线图
 
-[在线玩](https://zaurion.shengsongkeji.cn/my-dorm/) · [下载 v1.2.1](https://github.com/A8-Zaurion/my-dorm/releases/tag/v1.2.1) · [浏览渲染图](https://github.com/A8-Zaurion/my-dorm/tree/main/gallery)
+[在线玩](https://zaurion.shengsongkeji.cn/my-dorm/) · [下载 v1.3.0](https://github.com/A8-Zaurion/my-dorm/releases/tag/v1.3.0) · [浏览渲染图](https://github.com/A8-Zaurion/my-dorm/tree/main/gallery)
 
 希望玩家走进寝室时，能认出床帘透进来的光、桌角的纸张和室友走路的样子。游戏继续以自由探索为主，保留移动、转向和跳跃这几项基本操作。
 
-## 当前版本 v1.2.1（V14）
+## 当前版本 v1.3.0（V15）
+
+- [x] 以 19.50 秒机位复核第二桌夹扇、纸盒与键鼠。补充网罩、卷角纸页、线缆及鼠标滚轮。
+- [x] 在 17.25、19.50、163.00、163.75 秒四个机位复查过道与桌面。原片对照仅保存在本地。
+- [x] 将新模型同步至离线和在线游戏，重新烘焙接触阴影并保留细线轮廓。
+
+## v1.2.1（V14）
 
 - [x] 电脑版点击画面锁定鼠标，移动鼠标就能转向。首次点击只锁定，之后左键单发或按住连发。
 - [x] 按 Esc 释放鼠标，离开窗口时停止连发。保留原有手机摇杆和触屏瞄准。
