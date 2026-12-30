@@ -2,11 +2,17 @@
 
 [**打开游戏 · Play**](https://zaurion.shengsongkeji.cn/my-dorm/)　·　[下载单文件游戏](https://github.com/A8-Zaurion/my-dorm/releases/latest/download/My-Dorm.html)　·　[寝室模型](models/Dorm.blend)　·　[室友模型](models/Roommate.blend)　·　[GLB](models/Roommate.glb)　·　[渲染与演示](gallery/)
 
-在浙江工商大学下沙校区钱江湾四人寝，操控一米高的室友，从床梯走到阳台。双击跳跃可以登上上铺。没有任务、登录和计分。
+在浙江工商大学下沙校区钱江湾四人寝，操控一米高的室友，从床梯走到阳台。腾空后再跳一次就能登上上铺。没有任务、登录和计分。
 
 ![手机横屏](gallery/844.jpg)
 
 <img src="gallery/play.png" alt="手机扫码玩" width="150">
+
+## 接下来做什么
+
+**V12 计划优先改进场景真实感、人物动作和手机性能。** 先用七个固定机位对比灯光与材质，再从近处检查室友的表情和落脚。手机端会分别测量首次加载和连续游玩的表现，保留横竖屏下的简单操作。
+
+[查看完整路线图与验证方法](ROADMAP.md)　·　[当前可玩版本 v1.0.0](https://github.com/A8-Zaurion/my-dorm/releases/tag/v1.0.0)
 
 ## 玩法
 
@@ -29,4 +35,3 @@
 ## 许可
 
 代码采用 [MIT](LICENSE)。原创模型、原创贴图及原创渲染采用 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，署名 A8-Zaurion 并附本仓库链接、许可证链接及修改说明。第三方素材、商标、肖像等权利不在上述授权之内。第三方代码见 [Three.js](THREE-LICENSE.txt) 和 [meshoptimizer](MESHOPT-LICENSE.md)。
-
