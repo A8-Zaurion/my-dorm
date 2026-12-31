@@ -8,6 +8,14 @@
 
 <img src="gallery/play.png" alt="手机扫码玩" width="150">
 
+## V19 · 门边和第二桌的高清细节
+
+![第二桌的车模、夹扇和跳线](gallery/T19.png)
+
+沿用首段视频里的床、桌、过道和物品摆放。根据 4K 近景重做了门边上下双键和八位配电箱，细化了第二桌的橙色车模、夹扇、电子面包板和跳线。高清竖屏视频用于校正饮水机接水盘、阳台水泥翻边和砖面反光。人物和操作沿用上一版。
+
+[入户](gallery/D19.png)　·　[开关](gallery/S19.png)　·　[电箱](gallery/E19.png)　·　[夹扇](gallery/P19.png)　·　[饮水机](gallery/W19.png)　·　[阳台](gallery/L19.png)　·　[全景](gallery/room19.png)　·　[建模依据](MODEL-NOTES.md)
+
 ## V18 · 光影与白纱内帘
 
 ![从床梯看上铺白纱](gallery/canopy18.png)
@@ -55,7 +63,7 @@
 
 前三个动作会从第一人称切回跟随视角，按 F 可以近看。开枪提供枪口闪光、弹道和落点火花，没有伤害或物品破坏系统。
 
-[查看开发路线图与验证方法](ROADMAP.md)　·　[下载 v1.6.0](https://github.com/A8-Zaurion/my-dorm/releases/tag/v1.6.0)
+[查看开发路线图与验证方法](ROADMAP.md)　·　[下载 v1.7.0](https://github.com/A8-Zaurion/my-dorm/releases/tag/v1.7.0)
 
 ## 玩法
 
@@ -71,9 +79,9 @@
 
 ## 模型与源码
 
-- models/Dorm.blend 为 Blender 5.3 制作的 V18，含日间、俯视、夜间和七个原片机位。床面 1.90 × 0.90 米，其余按画面估算。第 04 场景在第 1 至 7 帧切换机位。
+- models/Dorm.blend 为 Blender 5.3 制作的 V19，含日间、俯视、夜间和七个原片机位。床面 1.90 × 0.90 米，其余按画面估算。第 04 场景在第 1 至 7 帧切换机位。
 - models/Roommate.blend 与 Roommate.glb 保留约 1 米的原始身高及待机、行走、跳跃动画。游戏将人物等比缩小 16%，同步调整碰撞半径和眼高。src/hero.js 生成人物和基础动作，src/actions.js 实现游戏内的四个新动作、手臂关节与道具，src/app.js 负责场景、视角、碰撞和操作。
-- assets 包含模型贴图及简化的 V18 网格和烘焙光照。gallery/game-v9.mp4 为早期版本演示。实时游戏与静态渲染细节有差异。
+- assets 包含模型贴图及简化的 V19 网格和烘焙光照。gallery/game-v9.mp4 为早期版本演示。实时游戏与静态渲染细节有差异。
 - 使用 Node.js 及 Python 3，在仓库根目录执行 `npm ci` 再执行 `python build.py` 生成 index.html、play/ 和 offline.html，无需 Blender。建议先安装含 libwebp 的 FFmpeg 并加入 PATH，缺少时会使用体积更大的原始材质。网页加载器会校验每个分块长度并自动重试。
 - 如需重新导出同结构的寝室，先在根目录创建 cache 文件夹，把 tools 中的 reduce.mjs 与 contact.py 复制进去。执行 `blender --factory-startup -b models/Dorm.blend -P tools/room.py`。安装 numpy、embreex、opencv-python、Pillow 后执行 `python tools/bake.py`，用 cache 里的 room.gz、mats.json、contact.png 更新 assets，再重新构建。改动布局后还需同步修改游戏碰撞范围。
 

@@ -23,7 +23,7 @@ def props(m):
  if image:
   assert Path(image.name).name == image.name
   c=(1,1,1)
- alpha={'PET · 空桶透亮':.153,'吹塑环 · 高光':.21,'饮水机 · 水体':.23,'空桶 · 印字膜':.16,'卫浴 · 层板玻璃':.27,'画框 · 薄玻璃':.075,'搁板 · 深色玻璃边':.53,'薄包装 · 透明折光':.245,'购物袋 · 半透乳白':.69,'购物袋 · 黄绿印刷':.84,'透明防溅罩':.23,'饮水机 · 指示灯透明罩':.32,'瓶口 · 半透盖':.48,'透明瓶身':.31,'纱网':.32,'象牙白纱 · 窗侧上铺':.188,'聚乙烯 · 发白的折痕':.76,'阳台单层玻璃':.116,'净水液面':.25}.get(m.name.split('.')[0],1.)
+ alpha={'V19 · 琥珀翻盖':.48,'PET · 空桶透亮':.153,'吹塑环 · 高光':.21,'饮水机 · 水体':.23,'空桶 · 印字膜':.16,'卫浴 · 层板玻璃':.27,'画框 · 薄玻璃':.075,'搁板 · 深色玻璃边':.53,'薄包装 · 透明折光':.245,'购物袋 · 半透乳白':.69,'购物袋 · 黄绿印刷':.84,'透明防溅罩':.23,'饮水机 · 指示灯透明罩':.32,'瓶口 · 半透盖':.48,'透明瓶身':.31,'纱网':.32,'象牙白纱 · 窗侧上铺':.188,'聚乙烯 · 发白的折痕':.76,'阳台单层玻璃':.116,'净水液面':.25}.get(m.name.split('.')[0],1.)
  emit=max([k.inputs['Emission Strength'].default_value for k in ns if k.type=='BSDF_PRINCIPLED'] or [0])
  mats[m.name]=dict(color=c,tex=image.name if image else '',s=scale,alpha=alpha,emit=emit)
  return mats[m.name]
@@ -56,7 +56,7 @@ for o in src:
   mats[name]=dict(prop,layer=layer)
  # Separate thin wire meshes so the general furniture simplifier cannot
  # collapse the grille or break the charging lead into disconnected pieces.
- if o.name.startswith(('风扇网罩','风扇外圈','扇叶','V15 · 夹扇','V15 · 转轴','V15 · 手机','V15 · 键盘','游戏鼠标 · V15','V15 · 水笔','V15 · 显示器','V16 · ','V17 · 风衣','V17 · 锁芯','V17 · 柜底','V17 · 椅面','V18 · 内帘','V18 · 盆托','沿口线迹','帐门包芯滚条')):
+ if o.name.startswith(('风扇网罩','风扇外圈','扇叶','V15 · 夹扇','V15 · 转轴','V15 · 手机','V15 · 键盘','游戏鼠标 · V15','V15 · 水笔','V15 · 显示器','V16 · ','V17 · 风衣','V17 · 锁芯','V17 · 柜底','V17 · 椅面','V18 · 内帘','V18 · 盆托','V19 · ','沿口线迹','帐门包芯滚条')):
   name='细件_'+name
   mats[name]=dict(prop,fine=True)
  if c=='74':
