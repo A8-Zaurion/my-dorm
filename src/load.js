@@ -13,16 +13,28 @@ async function start(){
   bytes=new Uint8Array(total);
   async function fetchPart(i){
    const [file,size,offset]=parts[i];
-   for(let tries=0;tries<3;tries++){
+   for(let tries=0;tries<4;tries++){
     const control=new AbortController();
     let timer;
-    function reset(){clearTimeout(timer);timer=setTimeout(()=>control.abort(),30000)}
+    function reset(){clearTimeout(timer);timer=setTimeout(()=>control.abort(),45000)}
     try{
      reset();
-     const response=await fetch(file,{signal:control.signal});
+     // Each part has an immutable, content-addressed filename. Resume only
+     // after validating the exact byte range, or accept a full replacement.
+     const from=sizes[i];
+     const headers=from?{Range:'bytes='+from+'-'}:{};
+     const response=await fetch(file,{headers,signal:control.signal});
      if(!response.ok)throw Error('HTTP '+response.status);
+     if(response.status===206){
+      const expected='bytes '+from+'-'+(size-1)+'/'+size;
+      if(response.headers.get('Content-Range')!==expected){
+       sizes[i]=0;
+       throw Error('下载区间不匹配');
+      }
+     }else{
+      sizes[i]=0;
+     }
      const stream=response.body.getReader();
-     sizes[i]=0;
      for(;;){
       const {value,done}=await stream.read();if(done)break;
       reset();
@@ -34,13 +46,17 @@ async function start(){
      if(sizes[i]!==size)throw Error('文件未完整下载');
      return;
     }catch(err){
-     if(tries===2)throw err;
+     control.abort();
+     clearTimeout(timer);
+     if(sizes[i]>=size||err.message==='HTTP 416')sizes[i]=0;
+     if(tries===3)throw err;
+     label.textContent='正在重连，已载入 '+progress.value+'%';
      await new Promise(done=>setTimeout(done,600*(tries+1)));
     }finally{clearTimeout(timer)}
    }
   }
   async function worker(){while(next<parts.length)await fetchPart(next++)}
-  await Promise.all(Array.from({length:5},worker));
+  await Promise.all(Array.from({length:matchMedia('(pointer:coarse)').matches?3:5},worker));
  }
  label.textContent='正在布置房间…';progress.value=99;
  for(const [name,type,offset,length] of files){

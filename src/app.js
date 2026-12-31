@@ -287,7 +287,14 @@ async function build(){
    if(name==='纱网')k=.83;
    if(name==='本白棉'&&p[t]>1.55&&p[t]<2.44&&d>2.44&&d<3.24)k*=.88;
    if(name.includes('亮面砖'))k*=.92;
-   if(name==='浅木桌面'||name==='椅面 · 贴皮')k*=1.086;
+   if(name==='浅木桌面')k*=1.04;
+   if(name==='椅面 · 贴皮')k*=1.012;
+   if(name.includes('层板芯材'))k*=.84;
+   if(name==='白色乳胶漆'||name==='铁门漆'){
+     const alongFloor=Math.max(0,1-y/1.3);
+     const nearSwitch=Math.max(0,1-Math.hypot(x-2.22,d,y-1.25)*4.8);
+     k*=1-alongFloor*(.073+.024*sin(14*x+18*d+5*y))-.094*nearSwitch;
+   }
    if(name==='烤漆钢管')k*=.89;
    C[t]=min(255,k*239);C[t+1]=min(255,k*237);C[t+2]=min(255,(k*.943+.04)*236);
   }
@@ -295,7 +302,7 @@ async function build(){
   if(m.tex)g.setAttribute('uv',new T.Float16BufferAttribute(uv,2));g.setIndex(new T.BufferAttribute(ix,1));g.computeBoundingSphere();
   let material=new T.MeshBasicMaterial({color:c,map:m.tex?map(m.tex):null,side:T.DoubleSide,transparent:glass,depthWrite:!glass,opacity:m.alpha<1?m.alpha:!glass?1:name==='阳台单层玻璃'?.154:name==='纱网'?.35:name==='净水液面'?.18:name==='深色玻璃'?.43:.51,vertexColors:true});
   material.userData.finishKind=name.includes('象牙白纱')?1:/旧象牙釉|搪瓷 · 白色旧盆/.test(name)?2:name.includes('阳台单层玻璃')?3:0;
-  material.userData.gloss=/石榴红釉|蓝紫外壳|漱口杯|防水密封胶/.test(name)?.39:/镀铬|铝合金|黄铜/.test(name)?.91:/釉|暖白瓷|透明瓶|水液|纸盒|吹塑|净水|玻璃|桶肩|搪瓷|茶色/.test(name)?.33:/烤漆|黑灰漆|金属|黑石|皮革|仿皮|椅面|浅木桌面|亮面砖|地砖/.test(name)?.112:0;
+  material.userData.gloss=name==='椅面 · 贴皮'?.049:/石榴红釉|蓝紫外壳|漱口杯|防水密封胶/.test(name)?.39:/镀铬|铝合金|黄铜/.test(name)?.91:/釉|暖白瓷|透明瓶|水液|纸盒|吹塑|净水|玻璃|桶肩|搪瓷|茶色/.test(name)?.33:/烤漆|黑灰漆|金属|黑石|皮革|仿皮|椅面|浅木桌面|亮面砖|地砖/.test(name)?.112:0;
   material.onBeforeCompile=outdoorMat;
   if(!glass && !m.layer && !m.outside && ix.length>18200){section(g,material,name);continue}
   let mesh=new T.Mesh(g,material);mesh.name=name;room.add(mesh);

@@ -56,7 +56,7 @@ for o in src:
   mats[name]=dict(prop,layer=layer)
  # Separate thin wire meshes so the general furniture simplifier cannot
  # collapse the grille or break the charging lead into disconnected pieces.
- if o.name.startswith(('风扇网罩','风扇外圈','扇叶','V15 · 夹扇','V15 · 转轴','V15 · 手机','V15 · 键盘','游戏鼠标 · V15','V15 · 水笔','V15 · 显示器','V16 · ','沿口线迹','帐门包芯滚条')):
+ if o.name.startswith(('风扇网罩','风扇外圈','扇叶','V15 · 夹扇','V15 · 转轴','V15 · 手机','V15 · 键盘','游戏鼠标 · V15','V15 · 水笔','V15 · 显示器','V16 · ','V17 · 风衣','V17 · 锁芯','V17 · 柜底','V17 · 椅面','沿口线迹','帐门包芯滚条')):
   name='细件_'+name
   mats[name]=dict(prop,fine=True)
  if c=='74':
