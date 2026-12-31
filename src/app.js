@@ -177,13 +177,24 @@ function outdoorMat(sh){
      float scatter=.5+.25*cos(14.*xy.x+3.*xy.y)*sin(18.*xy.y+2.*sin(xy.x*29.))+.25*sin(99.*xy.x-42.*xy.y);
      vec2 ref=xy+vec2(viewRay.x,-viewRay.z)*(2.75/max(.045,-viewRay.y));
      float windowLight=smoothstep(3.6,7.8,xy.y)*sun*(.037+grazing*.138);
-     float strip=exp(-13.*pow(abs(ref.x-1.70),2.))*(exp(-2.*pow(abs(ref.y-1.36),2.))+exp(-2.*pow(abs(ref.y-3.88),2.)));
-     diffuseColor.rgb*=.961+.041*scatter;
-     diffuseColor.rgb+=vec3(.91,.956,1.)*(windowLight+strip*(.075+.11*grazing))*(.73+.27*scatter);
+     // Project both 1.22 m fixtures onto the glaze, with a narrow core and a worn edge.
+     float gap=max(0.,min(abs(ref.y-1.36),abs(ref.y-3.88))-.61);
+     float across=ref.x-1.7;
+     float lobe=across*across+.39*gap*gap;
+     float strip=.68*exp(-236.*lobe)+.32*exp(-24.*lobe);
+     diffuseColor.rgb*=.957+.056*scatter;
+     diffuseColor.rgb+=vec3(.91,.956,1.)*(windowLight+strip*(.149+.24*grazing))*(.58+.42*scatter);
    }else if(xy.x>2.46 && xy.y>1.28 && xy.y<6.99 && (abs(h-.76)<.00043||abs(h-.825)<.00045)){
      vec2 st=vec2((488.+196.*(xy.x-2.46)/.66)/684.,(xy.y-1.28)/5.72);
      ao=texture2D(contactMap,st).r;
    }
+ }
+ // Falloff from the actual shelf edges and 95 cm bays on the desktop wall.
+ if(finishKind==4. && xy.x>2.76 && xy.y>1.32 && xy.y<5.12 && h>.76 && h<1.97){
+   float bay=abs(mod(xy.y-1.32,.95)-.475);
+   float shelf=min(abs(h-1.32),min(abs(h-1.643),abs(h-1.961)));
+   float contact=max(smoothstep(.374,.47,bay),1.-smoothstep(.01,.116,shelf));
+   diffuseColor.rgb*=1.-.265*contact*smoothstep(2.80,3.10,xy.x);
  }
  if(glossWeight>0.){
    float k=pow(max(0.,dot(refl,normalize(vec3(-.44,.69,-1.)))),24.)*sun*(.17+.35*nearDoor);
@@ -285,11 +296,14 @@ async function build(){
    if(name==='镀铬'||name==='铝合金')k*=.82+.31*sin(N[t+2]*.075);
    if(name.includes('烧制黑陶')||name==='黑石 · 水渍与矿物沉积')k*=.7+.66*Math.abs(cos(489*x)*sin(377*d));if(name==='白色乳胶漆'||name==='顶棚哑光')k=max(k,.48);
    if(name==='纱网')k=.83;
+   if(name.includes('暖白内帘'))k*=1.11;
+   if(name.includes('书桌侧墙'))k=max(k,.42);
+   if(name.includes('外景_香樟'))k*=1+.074*sin(x*6+d*8+y);
    if(name==='本白棉'&&p[t]>1.55&&p[t]<2.44&&d>2.44&&d<3.24)k*=.88;
    if(name.includes('亮面砖'))k*=.92;
    if(name==='浅木桌面')k*=1.04;
    if(name==='椅面 · 贴皮')k*=1.012;
-   if(name.includes('层板芯材'))k*=.84;
+   if(name.includes('层板芯材'))k*=.875;
    if(name==='白色乳胶漆'||name==='铁门漆'){
      const alongFloor=Math.max(0,1-y/1.3);
      const nearSwitch=Math.max(0,1-Math.hypot(x-2.22,d,y-1.25)*4.8);
@@ -301,7 +315,7 @@ async function build(){
   g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('color',new T.BufferAttribute(C,3,true));
   if(m.tex)g.setAttribute('uv',new T.Float16BufferAttribute(uv,2));g.setIndex(new T.BufferAttribute(ix,1));g.computeBoundingSphere();
   let material=new T.MeshBasicMaterial({color:c,map:m.tex?map(m.tex):null,side:T.DoubleSide,transparent:glass,depthWrite:!glass,opacity:m.alpha<1?m.alpha:!glass?1:name==='阳台单层玻璃'?.154:name==='纱网'?.35:name==='净水液面'?.18:name==='深色玻璃'?.43:.51,vertexColors:true});
-  material.userData.finishKind=name.includes('象牙白纱')?1:/旧象牙釉|搪瓷 · 白色旧盆/.test(name)?2:name.includes('阳台单层玻璃')?3:0;
+  material.userData.finishKind=name.includes('象牙白纱')?1:/旧象牙釉|搪瓷 · 白色旧盆/.test(name)?2:name.includes('阳台单层玻璃')?3:name.includes('书桌侧墙')?4:0;
   material.userData.gloss=name==='椅面 · 贴皮'?.049:/石榴红釉|蓝紫外壳|漱口杯|防水密封胶/.test(name)?.39:/镀铬|铝合金|黄铜/.test(name)?.91:/釉|暖白瓷|透明瓶|水液|纸盒|吹塑|净水|玻璃|桶肩|搪瓷|茶色/.test(name)?.33:/烤漆|黑灰漆|金属|黑石|皮革|仿皮|椅面|浅木桌面|亮面砖|地砖/.test(name)?.112:0;
   material.onBeforeCompile=outdoorMat;
   if(!glass && !m.layer && !m.outside && ix.length>18200){section(g,material,name);continue}

@@ -8,13 +8,21 @@
 
 <img src="gallery/play.png" alt="手机扫码玩" width="150">
 
+## V18 · 光影与白纱内帘
+
+![从床梯看上铺白纱](gallery/canopy18.png)
+
+从床梯旁往上看，白纱后面多了一道斜向亮褶。模型里用半幅内帘还原这道亮褶，保留网布和下摆。走道与洗漱台前的地砖分别调色，书架接缝也按层板位置处理。日间 V18 展示相机对焦阳台花盆，窗外树叶和对楼随距离虚化。
+
+[阳台近景](gallery/window18.png)　·　[日间全景](gallery/room18.png)　·　[走道](gallery/70-v18.png)　·　[第二桌](gallery/79-v18.png)　·　[白纱](gallery/116-v18.png)　·　[椅旁地砖](gallery/656-v18.png)　·　[建模依据与取色记录](MODEL-NOTES.md)
+
 ## V17 · 木椅、柜门与第四桌
 
 ![靠窗的书桌和木椅](gallery/chair17.png)
 
 从洗漱台往回看，木椅侧面能看到封边，椅面上的反光也柔和了。第四桌的外套多了一片自然垂下的衣襟。模拟时让它落在原来的衣身和桌面上，再沿落下的边线补上黑色包边、压线和揿钮。柜子下沿的掉皮、锁孔和墙脚旧痕按画面估算。
 
-[外套近景](gallery/coat17.png)　·　[洗漱台回望](gallery/room17.png)　·　[18 秒](gallery/73-v17.png)　·　[163 秒](gallery/653-v17.png)　·　[163.75 秒](gallery/656-v17.png)　·　[建模依据](MODEL-NOTES.md)
+[外套近景](gallery/coat17.png)　·　[洗漱台回望](gallery/room17.png)　·　[18 秒](gallery/73-v17.png)　·　[163 秒](gallery/653-v17.png)　·　[163.75 秒](gallery/656-v17.png)
 
 ## V16 · 床帘与盥洗区
 
@@ -47,7 +55,7 @@
 
 前三个动作会从第一人称切回跟随视角，按 F 可以近看。开枪提供枪口闪光、弹道和落点火花，没有伤害或物品破坏系统。
 
-[查看开发路线图与验证方法](ROADMAP.md)　·　[下载 v1.5.0](https://github.com/A8-Zaurion/my-dorm/releases/tag/v1.5.0)
+[查看开发路线图与验证方法](ROADMAP.md)　·　[下载 v1.6.0](https://github.com/A8-Zaurion/my-dorm/releases/tag/v1.6.0)
 
 ## 玩法
 
@@ -63,9 +71,9 @@
 
 ## 模型与源码
 
-- models/Dorm.blend 为 Blender 5.3 制作的 V17，含日间、俯视、夜间和七个原片机位。床面 1.90 × 0.90 米，其余按画面估算。第 04 场景在第 1 至 7 帧切换机位。
+- models/Dorm.blend 为 Blender 5.3 制作的 V18，含日间、俯视、夜间和七个原片机位。床面 1.90 × 0.90 米，其余按画面估算。第 04 场景在第 1 至 7 帧切换机位。
 - models/Roommate.blend 与 Roommate.glb 保留约 1 米的原始身高及待机、行走、跳跃动画。游戏将人物等比缩小 16%，同步调整碰撞半径和眼高。src/hero.js 生成人物和基础动作，src/actions.js 实现游戏内的四个新动作、手臂关节与道具，src/app.js 负责场景、视角、碰撞和操作。
-- assets 包含模型贴图及简化的 V17 网格和烘焙光照。gallery/game-v9.mp4 为早期版本演示。实时游戏与静态渲染细节有差异。
+- assets 包含模型贴图及简化的 V18 网格和烘焙光照。gallery/game-v9.mp4 为早期版本演示。实时游戏与静态渲染细节有差异。
 - 使用 Node.js 及 Python 3，在仓库根目录执行 `npm ci` 再执行 `python build.py` 生成 index.html、play/ 和 offline.html，无需 Blender。建议先安装含 libwebp 的 FFmpeg 并加入 PATH，缺少时会使用体积更大的原始材质。网页加载器会校验每个分块长度并自动重试。
 - 如需重新导出同结构的寝室，先在根目录创建 cache 文件夹，把 tools 中的 reduce.mjs 与 contact.py 复制进去。执行 `blender --factory-startup -b models/Dorm.blend -P tools/room.py`。安装 numpy、embreex、opencv-python、Pillow 后执行 `python tools/bake.py`，用 cache 里的 room.gz、mats.json、contact.png 更新 assets，再重新构建。改动布局后还需同步修改游戏碰撞范围。
 
